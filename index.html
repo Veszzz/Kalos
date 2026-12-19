@@ -16,6 +16,7 @@
   --accent:#3FC79A; --accent-soft:#124A38; --accent-ink:#06261B; --accent-text:#7FDDBB;
   --gold:#E8B84A; --gold-soft:#3A2D0E; --gold-text:#F5D58C;
   --warn:#F08A4B; --warn-soft:#2A1E14; --warn-text:#F3D9C2;
+  --blue:#5AA9FF; --purple:#A99BFF;
   --r:14px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -59,10 +60,15 @@ p{margin:0}
 .dot{width:36px;height:36px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;border:2px solid var(--line);background:var(--deep);color:var(--mute)}
 .dot.done{border-color:var(--gold);background:var(--gold-soft);color:var(--gold-text)}
 .dot.cur{border-color:var(--accent);background:var(--accent-soft);color:var(--text)}
+.dot.redo{border:2px dashed var(--warn);background:var(--warn-soft);color:var(--warn-text)}
 .tag{font-size:12px;padding:4px 8px;border-radius:8px;background:var(--card2);color:#C9CDD2;white-space:nowrap}
 .tag.cur{background:var(--accent-soft);color:#9FE1CB}
 .tag.gold{background:var(--gold-soft);color:var(--gold-text)}
-nav.tabs{position:fixed;left:0;right:0;bottom:0;background:rgba(14,16,19,.96);border-top:1px solid #23272E;display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+.tag.warn{background:var(--warn-soft);color:var(--warn-text)}
+.tag.kracht{background:#16273D;color:#9CCBFF}
+.tag.skill{background:var(--accent-soft);color:#9FE1CB}
+.tag.stretch{background:#251F45;color:#CFC6FF}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:rgba(14,16,19,.96);border-top:1px solid #23272E;display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
 nav.tabs .in{max-width:560px;width:100%;display:flex}
 nav.tabs button{flex:1;height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--sec);font-size:12px}
 nav.tabs button.on{color:var(--accent)}
@@ -75,7 +81,7 @@ label.field:last-child{border-bottom:0}
 .switch{width:52px;height:30px;border-radius:15px;background:var(--card2);position:relative;flex-shrink:0}
 .switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#9BA1A9;transition:left .15s}
 .switch.on{background:var(--accent)} .switch.on::after{left:25px;background:var(--accent-ink)}
-textarea,input[type=text]{width:100%;background:var(--card2);border:0;border-radius:12px;padding:12px;color:var(--text);outline:none}
+textarea,input[type=text],input[type=search]{width:100%;background:var(--card2);border:0;border-radius:12px;padding:12px;color:var(--text);outline:none}
 textarea{min-height:70px;resize:vertical}
 .overlay{position:fixed;inset:0;background:var(--bg);z-index:20;overflow-y:auto}
 .overlay .in{max-width:560px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding:20px 20px calc(24px + env(safe-area-inset-bottom))}
@@ -87,7 +93,6 @@ textarea{min-height:70px;resize:vertical}
 .toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#2A2F37;color:var(--text);padding:12px 16px;border-radius:12px;z-index:50;font-size:14px;max-width:90vw;text-align:center}
 .iconbtn{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:center;font-size:20px}
 .ring-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:300px}
-.phase{font-size:15px;color:var(--sec);margin-bottom:6px;text-align:center}
 .setbars{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
 .setbars i{width:28px;height:6px;border-radius:3px;background:var(--line)}
 .setbars i.d{background:var(--accent)}
@@ -96,6 +101,21 @@ textarea{min-height:70px;resize:vertical}
 .mt8{margin-top:8px}.mt4{margin-top:4px}
 .setchip{display:inline-flex;align-items:center;gap:6px;padding:6px 6px 6px 10px;border-radius:10px;background:var(--card2);font-size:14px}
 .setchip button{width:26px;height:26px;border-radius:8px;color:var(--sec);font-size:16px}
+.typebtn{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border-radius:16px;padding:16px;border:1px solid transparent}
+.typebtn .ic{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0}
+.tree{position:relative;display:flex;flex-direction:column;gap:12px}
+.tree .vline{position:absolute;left:21px;top:22px;bottom:22px;width:2px;background:var(--line)}
+.tnode{position:relative;display:flex;align-items:center;gap:14px;width:100%;text-align:left}
+.tnode .dot{width:44px;height:44px}
+.tcard{flex:1;min-width:0;padding:12px 14px;border-radius:12px;background:var(--card)}
+.tcard.cur{border:1px solid var(--accent)}
+.tcard.locked{background:#14171B}
+.pips{display:flex;gap:5px}
+.pips i{width:22px;height:6px;border-radius:3px;background:var(--line)}
+.pips i.d{background:var(--accent)}
+.sketch{background:#101317;border-radius:14px;padding:6px}
+.xpchip{display:flex;align-items:center;gap:8px;padding:6px 10px 6px 6px;border-radius:20px;background:var(--card)}
+.xpchip .lv{width:28px;height:28px;border-radius:50%;background:var(--gold-soft);border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--gold-text)}
 </style>
 </head>
 <body>
@@ -104,48 +124,207 @@ textarea{min-height:70px;resize:vertical}
 <input type="file" id="importFile" accept="application/json,.json" class="hidden">
 <script>
 'use strict';
-/* ============ Bibliotheek ============ */
-const EX = {
-  'planche-lean':{name:'Planche Lean',cat:'holds',m:'hold',cues:'Leun ver voorbij je handen, armen gestrekt, schouders omlaag.',mistake:'Ellebogen buigen om verder te leunen.',lighter:'Kortere leunhoek, op parallettes'},
-  'tuck-planche':{name:'Tuck Planche',cat:'holds',m:'hold',cues:'Duw de vloer weg, schouders voor je handen, rug rond, knieën tegen de borst.',mistake:'Ellebogen buigen om hoger te komen.',lighter:'Planche Lean op parallettes'},
-  'adv-tuck-planche':{name:'Advanced Tuck Planche',cat:'holds',m:'hold',cues:'Rug plat, heupen omhoog tot schouderhoogte, knieën los van de borst.',mistake:'Heupen laten zakken.',lighter:'Tuck Planche'},
-  'straddle-planche':{name:'Straddle Planche',cat:'holds',m:'hold',cues:'Benen wijd en gestrekt, lichaam in één lijn, schouders ver naar voren.',mistake:'Doorhangen in de onderrug.',lighter:'Advanced Tuck Planche'},
-  'full-planche':{name:'Full Planche',cat:'holds',m:'hold',cues:'Benen gesloten, billen aanspannen, lichaam evenwijdig aan de vloer.',mistake:'Te weinig voorover leunen.',lighter:'Straddle Planche'},
-  'pike-pushup':{name:'Pike Push-up',cat:'push',m:'reps',cues:'Heupen hoog, hoofd vóór je handen naar de vloer.',mistake:'Ellebogen ver naar buiten.',lighter:'Minder diep zakken'},
-  'elevated-pike':{name:'Elevated Pike Push-up',cat:'push',m:'reps',cues:'Voeten op een kist, romp zo verticaal mogelijk.',mistake:'Rug hol trekken.',lighter:'Pike Push-up'},
-  'wall-handstand':{name:'Wall Handstand Hold',cat:'holds',m:'hold',cues:'Buik naar de muur, schouders naar je oren duwen, lichaam lang.',mistake:'Holle rug.',lighter:'Pike hold op een kist'},
-  'neg-wall-hspu':{name:'Negative Wall HSPU',cat:'push',m:'reps',cues:'Zak in 3 tot 5 seconden, hoofd naar de driehoek vóór je handen.',mistake:'Zakken zonder controle.',lighter:'Elevated Pike Push-up'},
-  'wall-hspu':{name:'Strict Wall HSPU',cat:'push',m:'reps',cues:'Volledige beweging, ellebogen iets naar voren.',mistake:'Benen gebruiken om omhoog te komen.',lighter:'Negative Wall HSPU'},
-  'free-hspu':{name:'Freestanding HSPU',cat:'push',m:'reps',cues:'Balans vanuit je vingers, rustig zakken.',mistake:'Overbalanceren door te snel te gaan.',lighter:'Strict Wall HSPU'},
-  'pullup':{name:'Pull-up',cat:'pull',m:'reps',cues:'Volledig hangen, kin over de stang, schouderbladen eerst.',mistake:'Halve herhalingen.',lighter:'Band onder de voeten'},
-  'c2b-pullup':{name:'Explosive Chest-to-Bar Pull-up',cat:'pull',m:'reps',cues:'Explosief trekken tot je borst de stang raakt.',mistake:'Benen laten zwaaien.',lighter:'Pull-up'},
-  'straight-bar-dip':{name:'Straight Bar Dip',cat:'push',m:'reps',cues:'Leun over de stang, ellebogen naar achteren.',mistake:'Schouders naar je oren.',lighter:'Parallel Bar Dip'},
-  'banded-mu':{name:'Banded Muscle-up',cat:'pull',m:'reps',cues:'Trek hoog en laag, snelle transitie over de stang.',mistake:'Eén arm eerst over de stang.',lighter:'Jumping Muscle-up'},
-  'strict-mu':{name:'Strict Muscle-up',cat:'pull',m:'reps',cues:'Valse grip, trek naar je heupen, polsen snel over de stang.',mistake:'Kippen met de benen.',lighter:'Banded Muscle-up'},
-  'frog-stretch':{name:'Frog Stretch',cat:'stretch',m:'stretch',cues:'Knieën breed, heupen rustig naar achteren laten zakken.',mistake:'Holle onderrug.',lighter:'Knieën minder breed'},
-  'horse-stance':{name:'Horse Stance Hold',cat:'holds',m:'hold',cues:'Knieën naar buiten, borst omhoog, gewicht op je hielen.',mistake:'Knieën naar binnen laten vallen.',lighter:'Minder diep zitten'},
-  'pancake-lean':{name:'Pancake Lean',cat:'stretch',m:'stretch',cues:'Benen wijd, borst naar de vloer, rug lang.',mistake:'Rug bol trekken.',lighter:'Handen op een blok'},
-  'active-side-split':{name:'Active Side Split Hold',cat:'stretch',m:'hold',cues:'Handen op blokken, benen actief aanspannen, heupen recht.',mistake:'Heupen naar achteren draaien.',lighter:'Hogere blokken'},
-  'side-split':{name:'Full Side Split',cat:'stretch',m:'stretch',cues:'Bekken recht, tenen omhoog, rustig ademen.',mistake:'Forceren met pijn in de knieën.',lighter:'Active Side Split Hold'},
-  'pppu':{name:'Pseudo Planche Push-up',cat:'push',m:'reps',cues:'Handen bij je heupen, schouders voor je handen, vingers naar achteren.',mistake:'Leunhoek verliezen onderin.',lighter:'Minder leunhoek'},
-  'tuck-negatives':{name:'Tuck Planche Negatives',cat:'push',m:'reps',cues:'Vanuit support langzaam naar tuck laten zakken.',mistake:'Ellebogen buigen.',lighter:'Planche Lean'},
-  'dip':{name:'Parallel Bar Dip',cat:'push',m:'reps',cues:'Schouders omlaag, zak tot je schouder onder je elleboog is.',mistake:'Te ondiep.',lighter:'Band ter ondersteuning'},
-  'support-hold':{name:'Support Hold',cat:'holds',m:'hold',cues:'Armen op slot, schouders omlaag, lichaam stil.',mistake:'Schouders naar je oren.',lighter:'Voeten licht op de vloer'},
-  'cossack-squat':{name:'Cossack Squat',cat:'legs',m:'reps',cues:'Zak opzij, ander been gestrekt met tenen omhoog.',mistake:'Hak loskomen.',lighter:'Hand op een steun'},
-  'butterfly':{name:'Butterfly Stretch',cat:'stretch',m:'stretch',cues:'Voetzolen tegen elkaar, knieën rustig laten zakken.',mistake:'Knieën omlaag duwen met kracht.',lighter:'Rug tegen de muur'}
-};
+/* ============ Bibliotheek ============
+   [id, naam, lichaamsdeel, soort (kracht|skill|stretch), meting (reps|hold|stretch), niveau 1-3, materiaal, standaardtijd s (stretch), per kant (1/0), cue, fout, lichter, stretchsoort] */
+const BODY_CALI = ['Borst en triceps','Schouders en handstand','Planche en gestrekte armen','Rug en biceps','Core','Benen','Grip en onderarmen'];
+const BODY_STRETCH = ['Polsen en onderarmen','Schouders','Borst','Rug en wervelkolom','Heupbuigers en quadriceps','Liezen en adductoren','Hamstrings','Billen en heupen','Kuiten en enkels','Nek'];
+const B = BODY_CALI, S = BODY_STRETCH;
+const LIB_ROWS = [
+ ['push-up','Push-up',B[0],'kracht','reps',1,'Vloer',0,0,'Lichaam als een plank, ellebogen op 45 graden.'],
+ ['diamond-pushup','Diamond Push-up',B[0],'kracht','reps',1,'Vloer',0,0,'Handen samen onder je borst, ellebogen langs je lijf.'],
+ ['decline-pushup','Decline Push-up',B[0],'kracht','reps',1,'Kist of bank',0,0,'Voeten hoog, romp strak, borst naar de vloer.'],
+ ['archer-pushup','Archer Push-up',B[0],'kracht','reps',2,'Vloer',0,0,'Zak naar één arm, de andere arm blijft gestrekt.'],
+ ['ring-pushup','Ring Push-up',B[0],'kracht','reps',2,'Ringen',0,0,'Ringen stil houden, bovenin naar buiten draaien.'],
+ ['one-arm-pushup','One-arm Push-up',B[0],'kracht','reps',3,'Vloer',0,0,'Voeten breed, heupen recht, langzaam zakken.'],
+ ['dip','Parallel Bar Dip',B[0],'kracht','reps',1,'Dipstation of parallettes',0,0,'Schouders omlaag, zak tot je schouder onder je elleboog is.','Te ondiep zakken.','Band ter ondersteuning'],
+ ['ring-dip','Ring Dip',B[0],'kracht','reps',2,'Ringen',0,0,'Ringen tegen je lijf, bovenin armen op slot.'],
+ ['straight-bar-dip','Straight Bar Dip',B[0],'kracht','reps',2,'Pull-upstang',0,0,'Leun over de stang, ellebogen naar achteren.','Schouders naar je oren.','Parallel Bar Dip'],
+ ['korean-dip','Korean Dip',B[0],'kracht','reps',3,'Pull-upstang',0,0,'Stang achter je, borst vooruit, schouders open.'],
+ ['scapula-pushup','Scapula Push-up',B[1],'kracht','reps',1,'Vloer',0,0,'Armen gestrekt, alleen je schouderbladen bewegen.'],
+ ['pike-pushup','Pike Push-up',B[1],'kracht','reps',1,'Vloer',0,0,'Heupen hoog, hoofd vóór je handen naar de vloer.','Ellebogen ver naar buiten.','Minder diep zakken'],
+ ['elevated-pike','Elevated Pike Push-up',B[1],'kracht','reps',2,'Kist',0,0,'Voeten op een kist, romp zo verticaal mogelijk.','Rug hol trekken.','Pike Push-up'],
+ ['wall-handstand','Wall Handstand Hold',B[1],'skill','hold',1,'Muur',0,0,'Buik naar de muur, schouders naar je oren duwen, lichaam lang.','Holle rug.','Pike hold op een kist'],
+ ['chest-to-wall-handstand','Chest-to-wall Handstand',B[1],'skill','hold',2,'Muur',0,0,'Buik naar de muur, lichaam lang, duw de vloer weg.'],
+ ['freestanding-handstand','Freestanding Handstand',B[1],'skill','hold',3,'Vloer',0,0,'Balans vanuit je vingers, blik tussen je handen.'],
+ ['neg-wall-hspu','Negative Wall HSPU',B[1],'kracht','reps',2,'Muur',0,0,'Zak in 3 tot 5 seconden, hoofd naar de driehoek vóór je handen.','Zakken zonder controle.','Elevated Pike Push-up'],
+ ['wall-hspu','Strict Wall HSPU',B[1],'kracht','reps',3,'Muur',0,0,'Volledige beweging, ellebogen iets naar voren.','Benen gebruiken om omhoog te komen.','Negative Wall HSPU'],
+ ['free-hspu','Freestanding HSPU',B[1],'kracht','reps',3,'Vloer',0,0,'Balans vanuit je vingers, rustig zakken.','Overbalanceren door te snel te gaan.','Strict Wall HSPU'],
+ ['support-hold','Support Hold',B[2],'skill','hold',1,'Parallettes',0,0,'Armen op slot, schouders omlaag, lichaam stil.','Schouders naar je oren.','Voeten licht op de vloer'],
+ ['ring-support','Ring Support Hold',B[2],'skill','hold',2,'Ringen',0,0,'Armen op slot, ringen naar buiten gedraaid.'],
+ ['crow-pose','Crow Pose',B[2],'skill','hold',1,'Vloer',0,0,'Knieën op je bovenarmen, gewicht naar voren.'],
+ ['frog-stand','Frog Stand',B[2],'skill','hold',1,'Vloer',0,0,'Knieën tegen je ellebogen, kantel langzaam voorover.'],
+ ['planche-lean','Planche Lean',B[2],'skill','hold',1,'Vloer of parallettes',0,0,'Leun ver voorbij je handen, armen gestrekt, schouders omlaag.','Ellebogen buigen om verder te leunen.','Kortere leunhoek, op parallettes'],
+ ['pppu','Pseudo Planche Push-up',B[2],'kracht','reps',2,'Parallettes',0,0,'Handen bij je heupen, schouders voor je handen.','Leunhoek verliezen onderin.','Minder leunhoek'],
+ ['tuck-planche','Tuck Planche',B[2],'skill','hold',2,'Parallettes',0,0,'Duw de vloer weg, schouders voor je handen, rug rond, knieën tegen de borst.','Ellebogen buigen om hoger te komen.','Planche Lean op parallettes'],
+ ['tuck-negatives','Tuck Planche Negatives',B[2],'kracht','reps',2,'Parallettes',0,0,'Vanuit support langzaam naar tuck laten zakken.','Ellebogen buigen.','Planche Lean'],
+ ['adv-tuck-planche','Advanced Tuck Planche',B[2],'skill','hold',3,'Parallettes',0,0,'Rug plat, heupen omhoog tot schouderhoogte, knieën los van de borst.','Heupen laten zakken.','Tuck Planche'],
+ ['tuck-planche-pushup','Tuck Planche Push-up',B[2],'kracht','reps',3,'Parallettes',0,0,'Blijf in tuck, zak tot je borst bij je handen is.'],
+ ['straddle-planche','Straddle Planche',B[2],'skill','hold',3,'Parallettes',0,0,'Benen wijd en gestrekt, lichaam in één lijn, schouders ver naar voren.','Doorhangen in de onderrug.','Advanced Tuck Planche'],
+ ['full-planche','Full Planche',B[2],'skill','hold',3,'Parallettes',0,0,'Benen gesloten, billen aanspannen, lichaam evenwijdig aan de vloer.','Te weinig voorover leunen.','Straddle Planche'],
+ ['scapula-pullup','Scapula Pull-up',B[3],'kracht','reps',1,'Pull-upstang',0,0,'Armen gestrekt, trek alleen je schouderbladen omlaag.'],
+ ['australian-row','Australian Row',B[3],'kracht','reps',1,'Lage stang of ringen',0,0,'Lichaam recht, borst naar de stang.'],
+ ['negative-pullup','Negative Pull-up',B[3],'kracht','reps',1,'Pull-upstang',0,0,'Spring omhoog, zak in 3 tot 5 seconden.'],
+ ['chin-up','Chin-up',B[3],'kracht','reps',1,'Pull-upstang',0,0,'Handpalmen naar je toe, kin over de stang.'],
+ ['pullup','Pull-up',B[3],'kracht','reps',1,'Pull-upstang',0,0,'Volledig hangen, kin over de stang, schouderbladen eerst.','Halve herhalingen.','Band onder de voeten'],
+ ['c2b-pullup','Explosive Chest-to-Bar Pull-up',B[3],'kracht','reps',2,'Pull-upstang',0,0,'Explosief trekken tot je borst de stang raakt.','Benen laten zwaaien.','Pull-up'],
+ ['lsit-pullup','L-sit Pull-up',B[3],'kracht','reps',2,'Pull-upstang',0,0,'Benen gestrekt vooruit, trek zonder ze te laten zakken.'],
+ ['archer-pullup','Archer Pull-up',B[3],'kracht','reps',3,'Pull-upstang',0,0,'Trek naar één hand, de andere arm gestrekt.'],
+ ['typewriter-pullup','Typewriter Pull-up',B[3],'kracht','reps',3,'Pull-upstang',0,0,'Bovenin van hand naar hand schuiven.'],
+ ['jumping-mu','Jumping Muscle-up',B[3],'kracht','reps',2,'Pull-upstang',0,0,'Spring en oefen de snelle transitie over de stang.'],
+ ['banded-mu','Banded Muscle-up',B[3],'kracht','reps',2,'Pull-upstang en weerstandsband',0,0,'Trek hoog en laag, snelle transitie over de stang.','Eén arm eerst over de stang.','Jumping Muscle-up'],
+ ['strict-mu','Strict Muscle-up',B[3],'kracht','reps',3,'Pull-upstang',0,0,'Valse grip, trek naar je heupen, polsen snel over de stang.','Kippen met de benen.','Banded Muscle-up'],
+ ['ring-mu','Ring Muscle-up',B[3],'kracht','reps',3,'Ringen',0,0,'Valse grip, ringen dicht bij je lijf.'],
+ ['skin-the-cat','Skin the Cat',B[3],'kracht','reps',2,'Ringen of stang',0,0,'Langzaam door je armen draaien, schouders sterk.'],
+ ['tuck-front-lever','Tuck Front Lever',B[3],'skill','hold',2,'Pull-upstang',0,0,'Armen gestrekt, rug evenwijdig aan de vloer.'],
+ ['adv-tuck-front-lever','Advanced Tuck Front Lever',B[3],'skill','hold',3,'Pull-upstang',0,0,'Rug plat, heupen in lijn met je schouders.'],
+ ['straddle-front-lever','Straddle Front Lever',B[3],'skill','hold',3,'Pull-upstang',0,0,'Benen wijd en gestrekt, lichaam horizontaal.'],
+ ['full-front-lever','Full Front Lever',B[3],'skill','hold',3,'Pull-upstang',0,0,'Benen gesloten, billen aangespannen.'],
+ ['tuck-back-lever','Tuck Back Lever',B[3],'skill','hold',2,'Ringen of stang',0,0,'Armen gestrekt, knieën in, rug horizontaal.'],
+ ['full-back-lever','Full Back Lever',B[3],'skill','hold',3,'Ringen of stang',0,0,'Lichaam recht, schouders naar voren.'],
+ ['plank','Plank',B[4],'kracht','hold',1,'Vloer',0,0,'Ellebogen onder je schouders, billen aangespannen.'],
+ ['side-plank','Side Plank',B[4],'kracht','hold',1,'Vloer',0,0,'Heupen hoog, lichaam in één lijn.'],
+ ['hollow-body','Hollow Body Hold',B[4],'kracht','hold',1,'Vloer',0,0,'Onderrug tegen de vloer, armen en benen laag.'],
+ ['arch-body','Arch Body Hold',B[4],'kracht','hold',1,'Vloer',0,0,'Borst en benen los van de vloer, billen aan.'],
+ ['pike-compression','Pike Compression Lift',B[4],'kracht','reps',1,'Vloer',0,0,'Handen naast je knieën, til je gestrekte benen op.'],
+ ['hanging-knee-raise','Hanging Knee Raise',B[4],'kracht','reps',1,'Pull-upstang',0,0,'Knieën naar je borst, zonder zwaaien.'],
+ ['hanging-leg-raise','Hanging Leg Raise',B[4],'kracht','reps',2,'Pull-upstang',0,0,'Benen gestrekt tot heuphoogte of hoger.'],
+ ['toes-to-bar','Toes-to-bar',B[4],'kracht','reps',2,'Pull-upstang',0,0,'Tenen naar de stang, gecontroleerd terug.'],
+ ['ab-wheel','Ab Wheel Rollout',B[4],'kracht','reps',2,'Ab wheel',0,0,'Rug rond houden, niet doorzakken.'],
+ ['tuck-lsit','Tuck L-sit',B[4],'skill','hold',1,'Parallettes',0,0,'Knieën in, schouders omlaag.'],
+ ['lsit','L-sit',B[4],'skill','hold',2,'Parallettes',0,0,'Benen gestrekt, tenen weg, schouders omlaag.'],
+ ['vsit','V-sit',B[4],'skill','hold',3,'Parallettes',0,0,'Heupen naar achter, benen hoog.'],
+ ['dragon-flag','Dragon Flag',B[4],'kracht','reps',3,'Bank',0,0,'Lichaam recht, zak langzaam vanaf je schouders.'],
+ ['windshield-wipers','Windshield Wipers',B[4],'kracht','reps',3,'Pull-upstang',0,0,'Benen omhoog, gecontroleerd van links naar rechts.'],
+ ['bodyweight-squat','Bodyweight Squat',B[5],'kracht','reps',1,'Vloer',0,0,'Hielen op de vloer, knieën in de richting van je tenen.'],
+ ['jump-squat','Jump Squat',B[5],'kracht','reps',1,'Vloer',0,0,'Zacht landen en direct weer zakken.'],
+ ['wall-sit','Wall Sit',B[5],'kracht','hold',1,'Muur',0,0,'Knieën op 90 graden, rug tegen de muur.'],
+ ['horse-stance','Horse Stance Hold',B[5],'kracht','hold',1,'Vloer',0,0,'Knieën naar buiten, borst omhoog, gewicht op je hielen.','Knieën naar binnen laten vallen.','Minder diep zitten'],
+ ['cossack-squat','Cossack Squat',B[5],'kracht','reps',1,'Vloer',0,0,'Zak opzij, ander been gestrekt met tenen omhoog.','Hiel komt los.','Hand op een steun'],
+ ['bulgarian-split-squat','Bulgarian Split Squat',B[5],'kracht','reps',1,'Bank',0,0,'Achterste voet op de bank, voorste knie stabiel.'],
+ ['glute-bridge','Single-leg Glute Bridge',B[5],'kracht','reps',1,'Vloer',0,0,'Duw door je hiel, heupen recht.'],
+ ['calf-raise','Single-leg Calf Raise',B[5],'kracht','reps',1,'Traptree',0,0,'Volledig omhoog en langzaam terug.'],
+ ['box-pistol','Box Pistol Squat',B[5],'kracht','reps',2,'Kist',0,0,'Op één been zitten op een kist en weer op.'],
+ ['sissy-squat','Sissy Squat',B[5],'kracht','reps',2,'Vloer',0,0,'Knieën naar voren, lichaam recht naar achter.'],
+ ['pistol-squat','Pistol Squat',B[5],'kracht','reps',3,'Vloer',0,0,'Ander been gestrekt vooruit, hiel op de vloer.'],
+ ['shrimp-squat','Shrimp Squat',B[5],'kracht','reps',3,'Vloer',0,0,'Achterste voet vasthouden, knie naar de vloer.'],
+ ['nordic-curl','Nordic Curl',B[5],'kracht','reps',3,'Iets om je voeten onder te haken',0,0,'Heupen gestrekt, zo langzaam mogelijk zakken.'],
+ ['dead-hang','Dead Hang',B[6],'kracht','hold',1,'Pull-upstang',0,0,'Hangen met licht actieve schouders.'],
+ ['false-grip-hang','False Grip Hang',B[6],'kracht','hold',2,'Ringen',0,0,'Pols over de ring, voorbereiding op de muscle-up.'],
+ // Stretches
+ ['wrist-circles','Wrist Circles',S[0],'stretch','stretch',1,'Geen',30,0,'Rustige rondjes in beide richtingen.',null,null,'Mobiliteit'],
+ ['wrist-flexor','Wrist Flexor Stretch',S[0],'stretch','stretch',1,'Vloer',30,0,'Vingers naar je knieën, leun rustig terug.',null,null,'Passief'],
+ ['wrist-extensor','Wrist Extensor Stretch',S[0],'stretch','stretch',1,'Vloer',30,0,'Handruggen op de vloer, leun licht terug.',null,null,'Passief'],
+ ['palm-pulses','Palm Pulses',S[0],'stretch','stretch',1,'Vloer',30,0,'Vingers op de vloer, handpalm los en weer neer.',null,null,'Mobiliteit'],
+ ['wrist-pushups','Wrist Push-ups',S[0],'stretch','stretch',1,'Vloer',30,0,'Ongeveer 10 herhalingen, rustig opbouwen.',null,null,'Mobiliteit'],
+ ['arm-circles','Arm Circles',S[1],'stretch','stretch',1,'Geen',30,0,'Grote rondjes, voor- en achteruit.',null,null,'Mobiliteit'],
+ ['shoulder-dislocates','Shoulder Dislocates',S[1],'stretch','stretch',1,'Weerstandsband of stok',30,0,'Ongeveer 10 herhalingen, armen gestrekt over je hoofd.',null,null,'Mobiliteit'],
+ ['cross-body','Cross-body Shoulder Stretch',S[1],'stretch','stretch',1,'Geen',30,1,'Arm voor je borst, trek zacht met je andere hand.',null,null,'Passief'],
+ ['thread-needle','Thread the Needle',S[1],'stretch','stretch',1,'Mat',30,1,'Arm onder je door, schouder naar de vloer.',null,null,'Passief'],
+ ['puppy-pose','Puppy Pose',S[1],'stretch','stretch',1,'Mat',45,0,'Heupen boven je knieën, borst naar de vloer.',null,null,'Passief'],
+ ['german-hang','German Hang',S[1],'stretch','stretch',3,'Ringen of stang',20,0,'Langzaam zakken, alleen zo ver als prettig voelt.',null,null,'Passief'],
+ ['doorway-chest','Doorway Chest Stretch',S[2],'stretch','stretch',1,'Deurpost of muur',30,1,'Onderarm tegen de post, draai je lijf weg.',null,null,'Passief'],
+ ['lying-pec','Lying Pec Stretch',S[2],'stretch','stretch',1,'Mat',30,1,'Op je buik, arm opzij, rol naar de andere kant.',null,null,'Passief'],
+ ['cat-cow','Cat-Cow',S[3],'stretch','stretch',1,'Mat',30,0,'Ongeveer 10 herhalingen, adem mee.',null,null,'Mobiliteit'],
+ ['childs-pose',"Child's Pose",S[3],'stretch','stretch',1,'Mat',45,0,'Billen naar je hielen, armen lang.',null,null,'Passief'],
+ ['cobra','Cobra',S[3],'stretch','stretch',1,'Mat',30,0,'Heupen op de vloer, borst omhoog.',null,null,'Passief'],
+ ['seated-twist','Seated Twist',S[3],'stretch','stretch',1,'Mat',30,1,'Rug lang, draai vanuit je borst.',null,null,'Passief'],
+ ['passive-dead-hang','Passive Dead Hang',S[3],'stretch','stretch',1,'Pull-upstang',30,0,'Volledig ontspannen hangen.',null,null,'Passief'],
+ ['bridge','Bridge',S[3],'stretch','stretch',2,'Mat',20,0,'Duw je borst richting je handen.',null,null,'Actief'],
+ ['jefferson-curl','Jefferson Curl',S[3],'stretch','stretch',2,'Licht gewicht en verhoging',30,0,'Ongeveer 8 herhalingen, wervel voor wervel omlaag.',null,null,'Actief'],
+ ['hip-flexor','Kneeling Hip Flexor Stretch',S[4],'stretch','stretch',1,'Mat',45,1,'Billen aan, heup naar voren.',null,null,'Passief'],
+ ['quad-stretch','Standing Quad Stretch',S[4],'stretch','stretch',1,'Geen',30,1,'Knieën naast elkaar, heup naar voren.',null,null,'Passief'],
+ ['lizard-pose','Lizard Pose',S[4],'stretch','stretch',1,'Mat',45,1,'Handen binnen je voorste voet, heupen laag.',null,null,'Passief'],
+ ['couch-stretch','Couch Stretch',S[4],'stretch','stretch',2,'Muur of bank',60,1,'Knie tegen de muur, romp rechtop.',null,null,'Passief'],
+ ['leg-swings','Leg Swings Sideways',S[5],'stretch','stretch',1,'Steun om vast te houden',30,1,'Ongeveer 10 zwaaien per kant, steeds iets hoger.',null,null,'Mobiliteit'],
+ ['frog-stretch','Frog Stretch',S[5],'stretch','stretch',1,'Mat',60,0,'Knieën breed, heupen rustig naar achteren laten zakken.','Holle onderrug.','Knieën minder breed','Passief'],
+ ['butterfly','Butterfly Stretch',S[5],'stretch','stretch',1,'Mat',45,0,'Voetzolen tegen elkaar, knieën rustig laten zakken.','Knieën met kracht omlaag duwen.','Rug tegen de muur','Passief'],
+ ['side-lunge-hold','Side Lunge Hold',S[5],'stretch','stretch',1,'Mat',30,1,'Zak opzij, gestrekt been met tenen omhoog.',null,null,'Passief'],
+ ['wall-straddle','Wall Straddle',S[5],'stretch','stretch',1,'Muur',120,0,'Op je rug, benen wijd tegen de muur laten zakken.',null,null,'Passief'],
+ ['pancake-lean','Pancake Lean',S[5],'stretch','stretch',2,'Mat',60,0,'Benen wijd, borst naar de vloer, rug lang.','Rug bol trekken.','Handen op een blok','Passief'],
+ ['straddle-pnf','Straddle PNF',S[5],'stretch','stretch',2,'Mat',60,0,'Drie keer 5 s aanspannen, dan steeds iets dieper.',null,null,'Actief'],
+ ['active-side-split','Active Side Split Hold',S[5],'stretch','hold',2,'Yogablokken',30,0,'Handen op blokken, benen actief aanspannen, heupen recht.','Heupen naar achteren draaien.','Hogere blokken','Actief'],
+ ['side-split','Full Side Split',S[5],'stretch','stretch',3,'Mat',30,0,'Bekken recht, tenen omhoog, rustig ademen.','Forceren met pijn in de knieën.','Active Side Split Hold','Passief'],
+ ['forward-fold','Standing Forward Fold',S[6],'stretch','stretch',1,'Geen',45,0,'Knieën licht gebogen, buik naar je dijen.',null,null,'Passief'],
+ ['hamstring-single','Single-leg Hamstring Stretch',S[6],'stretch','stretch',1,'Mat',45,1,'Been gestrekt, buig vanuit je heup.',null,null,'Passief'],
+ ['pike-fold','Seated Pike Fold',S[6],'stretch','stretch',1,'Mat',60,0,'Rug lang, borst naar je knieën.',null,null,'Passief'],
+ ['half-split','Half Split',S[6],'stretch','stretch',1,'Mat',45,1,'Voorste been gestrekt, heupen recht.',null,null,'Passief'],
+ ['front-split','Front Split',S[6],'stretch','stretch',3,'Yogablokken',30,1,'Heupen recht naar voren, handen op blokken.',null,null,'Passief'],
+ ['figure-four','Figure-four Stretch',S[7],'stretch','stretch',1,'Mat',45,1,'Enkel op je knie, trek je been naar je toe.',null,null,'Passief'],
+ ['hip-circles','Hip Circles',S[7],'stretch','stretch',1,'Geen',30,1,'Ongeveer 10 rondjes per kant.',null,null,'Mobiliteit'],
+ ['hip-switch','90/90 Hip Switch',S[7],'stretch','stretch',1,'Mat',30,0,'Ongeveer 10 keer, knieën van kant wisselen.',null,null,'Mobiliteit'],
+ ['pigeon-pose','Pigeon Pose',S[7],'stretch','stretch',2,'Mat',60,1,'Heupen recht, leun rustig voorover.',null,null,'Passief'],
+ ['calf-stretch','Wall Calf Stretch',S[8],'stretch','stretch',1,'Muur',30,1,'Achterste hiel op de vloer.',null,null,'Passief'],
+ ['ankle-mobility','Knee-to-wall Ankle Mobility',S[8],'stretch','stretch',1,'Muur',30,1,'Ongeveer 10 per kant, knie naar de muur.',null,null,'Mobiliteit'],
+ ['downward-dog','Downward Dog',S[8],'stretch','stretch',1,'Mat',45,0,'Heupen hoog, hielen naar de vloer.',null,null,'Passief'],
+ ['deep-squat','Deep Squat Hold',S[8],'stretch','stretch',1,'Geen',60,0,'Hielen op de vloer, borst omhoog.',null,null,'Passief'],
+ ['neck-side','Neck Side Stretch',S[9],'stretch','stretch',1,'Geen',30,1,'Oor naar je schouder, andere schouder omlaag.',null,null,'Passief']
+];
+const EX = {};
+for(const r of LIB_ROWS){ EX[r[0]] = {id:r[0], name:r[1], body:r[2], kind:r[3], m:r[4], lvl:r[5], equip:r[6], secs:r[7], perSide:!!r[8], cues:r[9], mistake:r[10]||'', lighter:r[11]||'', stype:r[12]||''}; }
 const PATHS = [
   {id:'planche',name:'Planche',star:true,steps:[['planche-lean',30],['tuck-planche',15],['adv-tuck-planche',10],['straddle-planche',8],['full-planche',5]],support:['pppu','tuck-negatives','support-hold']},
-  {id:'split',name:'Side Split',star:true,steps:[['frog-stretch',60],['horse-stance',60],['pancake-lean',60],['active-side-split',30],['side-split',30]],support:['cossack-squat','butterfly']},
-  {id:'hspu',name:'HSPU',steps:[['pike-pushup',12],['elevated-pike',10],['wall-handstand',60],['neg-wall-hspu',5],['wall-hspu',5],['free-hspu',3]],support:['dip']},
-  {id:'muscleup',name:'Muscle-up',steps:[['pullup',10],['c2b-pullup',5],['straight-bar-dip',10],['banded-mu',3],['strict-mu',3]],support:['dip']}
+  {id:'split',name:'Side Split',star:true,steps:[['frog-stretch',60],['horse-stance',60],['pancake-lean',60],['active-side-split',30],['side-split',30]],support:['cossack-squat','butterfly','straddle-pnf']},
+  {id:'hspu',name:'HSPU',steps:[['pike-pushup',12],['elevated-pike',10],['wall-handstand',60],['neg-wall-hspu',5],['wall-hspu',5],['free-hspu',3]],support:['dip','scapula-pushup']},
+  {id:'muscleup',name:'Muscle-up',steps:[['pullup',10],['c2b-pullup',5],['straight-bar-dip',10],['banded-mu',3],['strict-mu',3]],support:['dip','false-grip-hang']}
 ];
+const TYPES = {
+  kracht:{label:'Krachttraining', short:'kracht', kinds:['kracht','skill'], color:'#5AA9FF', soft:'#16273D', ink:'#9CCBFF', letter:'K', desc:'Calisthenics met reps, holds en rust'},
+  skill:{label:'Skill-training', short:'skill', kinds:['skill','kracht'], color:'#3FC79A', soft:'#124A38', ink:'#9FE1CB', letter:'S', desc:'Korte sessie voor holds en balans'},
+  stretch:{label:'Stretchtraining', short:'stretch', kinds:['stretch'], color:'#A99BFF', soft:'#251F45', ink:'#CFC6FF', letter:'R', desc:'Stretches met een timer die aftelt'}
+};
+const KIND_LABEL = {kracht:'Kracht', skill:'Skill', stretch:'Stretch'};
+const LVL = ['','Beginner','Gemiddeld','Gevorderd'];
 const UNIT = m => m === 'reps' ? 'reps' : 's';
 const COMPLAINTS = [['pols','Pols'],['elleboog','Elleboog'],['schouder','Schouder']];
+const REQUIRED_HITS = 3;
+const XP = {step:100, pr:40, session:20};
+
+/* ============ Schetsen van de houdingen (stappen van de paden) ============ */
+// Elk: lijnen (polylines), hoofd [cx,cy], extra (floor|bar|wall|box|blocks), labels [x,y,tekst,kleur]
+const SK = {
+  'planche-lean':{l:[[24,86,112,64],[112,64,100,88],[100,88,112,88]],h:[124,58],f:'floor',t:[[16,22,'schouders voor je handen','a'],[30,74,'lichaam recht','s']]},
+  'tuck-planche':{l:[[76,60,108,44,128,62],[80,62,100,88],[90,88,110,88],[128,62,100,74,126,80]],h:[64,54],f:'floor',t:[[16,22,'schouders voor je handen','a'],[134,44,'rug rond','s']]},
+  'adv-tuck-planche':{l:[[76,62,128,60],[80,64,100,88],[90,88,110,88],[128,60,126,80,150,78]],h:[64,58],f:'floor',t:[[16,22,'rug plat, heupen hoog','a']]},
+  'straddle-planche':{l:[[66,64,156,60],[72,66,92,88],[82,88,102,88]],h:[54,60],f:'floor',t:[[16,22,'benen wijd en gestrekt','a']]},
+  'full-planche':{l:[[66,64,156,60],[72,66,92,88],[82,88,102,88]],h:[54,60],f:'floor',t:[[16,22,'benen gesloten, billen aan','a']]},
+  'pike-pushup':{l:[[132,88,100,40,66,68],[66,68,60,88]],h:[60,78],f:'floor',t:[[16,22,'heupen hoog, hoofd vóór je handen','a']]},
+  'elevated-pike':{l:[[134,58,98,32,66,70],[66,70,70,88]],h:[52,78],f:'box',t:[[16,22,'voeten op een kist','a']]},
+  'wall-handstand':{l:[[92,64,96,12],[92,64,88,88],[80,88,98,88]],h:[92,76],f:'wall',t:[[16,22,'lichaam lang tegen de muur','a']]},
+  'neg-wall-hspu':{l:[[94,60,98,10],[94,60,80,74,86,88],[80,88,98,88]],h:[96,74],f:'wall',t:[[16,22,'langzaam zakken','a']]},
+  'wall-hspu':{l:[[94,60,98,10],[94,60,80,74,86,88],[80,88,98,88]],h:[96,74],f:'wall',t:[[16,22,'omhoog duwen, volledige beweging','a']]},
+  'free-hspu':{l:[[94,60,94,10],[94,60,80,74,86,88],[80,88,98,88]],h:[94,74],f:'floor',t:[[16,22,'balans vanuit je vingers','a']]},
+  'pullup':{l:[[80,20,70,32,80,42],[80,42,82,74,82,94]],h:[84,30],f:'bar',t:[[16,52,'kin over de stang','a']]},
+  'c2b-pullup':{l:[[80,20,66,28,82,28],[82,28,84,60,86,84]],h:[90,14],f:'bar',t:[[16,52,'borst naar de stang','a']]},
+  'straight-bar-dip':{l:[[80,52,88,32],[88,32,84,72,86,94]],h:[94,22],f:'bar2',t:[[16,22,'leun over de stang','a']]},
+  'banded-mu':{l:[[80,52,88,32],[88,32,84,72,86,94]],h:[94,22],f:'bar2band',t:[[16,22,'band helpt bij de transitie','a']]},
+  'strict-mu':{l:[[80,52,88,32],[88,32,84,72,86,94]],h:[94,22],f:'bar2',t:[[16,22,'polsen snel over de stang','a']]},
+  'frog-stretch':{l:[[60,76,104,70],[60,76,50,88],[104,70,96,88,130,88]],h:[50,68],f:'floor',t:[[16,22,'knieën breed, heupen naar achteren','a']]},
+  'horse-stance':{l:[[80,58,80,28],[80,58,52,64,42,88],[80,58,108,64,118,88]],h:[80,18],f:'floor',t:[[16,22,'knieën naar buiten','a']]},
+  'pancake-lean':{l:[[80,86,20,86],[80,86,140,86],[80,84,80,70],[80,74,62,86],[80,74,98,86]],h:[80,62],f:'floor',t:[[16,22,'borst naar de vloer','a']]},
+  'active-side-split':{l:[[80,84,12,86],[80,84,148,86],[80,84,80,50],[80,58,52,74],[80,58,108,74]],h:[80,40],f:'blocks',t:[[16,22,'handen op blokken','a']]},
+  'side-split':{l:[[80,86,10,86],[80,86,150,86],[80,86,80,52],[62,64,98,64]],h:[80,42],f:'floor',t:[[16,22,'bekken recht, tenen omhoog','a']]}
+};
+function sketchSvg(id){
+  const s = SK[id]; if(!s) return '';
+  const col = {a:'#7FDDBB', s:'#9BA1A9'};
+  let props = '';
+  if(s.f === 'floor' || s.f === 'blocks') props += '<line x1="6" y1="90" x2="160" y2="90" stroke="#3A3F47" stroke-width="2"/>';
+  if(s.f === 'wall') props += '<line x1="6" y1="90" x2="160" y2="90" stroke="#3A3F47" stroke-width="2"/><line x1="104" y1="4" x2="104" y2="90" stroke="#3A3F47" stroke-width="3"/>';
+  if(s.f === 'box') props += '<line x1="6" y1="90" x2="160" y2="90" stroke="#3A3F47" stroke-width="2"/><rect x="122" y="60" width="30" height="30" rx="2" fill="none" stroke="#3A3F47" stroke-width="2"/>';
+  if(s.f === 'bar') props += '<line x1="40" y1="20" x2="130" y2="20" stroke="#9BA1A9" stroke-width="3"/>';
+  if(s.f === 'bar2' || s.f === 'bar2band') props += '<line x1="50" y1="52" x2="130" y2="52" stroke="#9BA1A9" stroke-width="3"/>';
+  if(s.f === 'bar2band') props += '<path d="M60 52 Q74 104 86 94 Q100 84 112 52" fill="none" stroke="#E8B84A" stroke-width="2" stroke-dasharray="4 3"/>';
+  if(s.f === 'blocks') props += '<rect x="42" y="74" width="16" height="16" rx="2" fill="none" stroke="#3A3F47" stroke-width="2"/><rect x="102" y="74" width="16" height="16" rx="2" fill="none" stroke="#3A3F47" stroke-width="2"/>';
+  const lines = s.l.map(p => { const pts = []; for(let i = 0; i < p.length; i += 2) pts.push(p[i] + ',' + p[i+1]); return `<polyline points="${pts.join(' ')}" fill="none" stroke="#ECEEF1" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`; }).join('');
+  const head = `<circle cx="${s.h[0]}" cy="${s.h[1]}" r="7" fill="none" stroke="#ECEEF1" stroke-width="4"/>`;
+  const lab = (s.t || []).find(t => t[3] === 'a');
+  const label = lab ? `<text x="10" y="13" fill="${col.a}" font-size="10" font-family="system-ui,sans-serif">${esc(lab[2])}</text>` : '';
+  return `<div class="sketch"><svg viewBox="0 0 166 116" width="100%" role="img" aria-label="Schets van ${esc(exInfo(id).name)}: ${esc(lab ? lab[2] : '')}">${label}<g transform="translate(0,20)">${props}${lines}${head}</g></svg></div>`;
+}
 
 /* ============ Opslaglaag ============ */
 const KEY = 'kalos.data';
-const SCHEMA = 1;
+const SCHEMA = 2;
 function defaults(){
   return {schemaVersion:SCHEMA,
     settings:{rest:60,prep:5,voice:true,vibrate:true,shortPerWeek:3},
@@ -160,6 +339,14 @@ function migrate(d){
   out.meta = Object.assign({}, base.meta, d.meta || {});
   for(const k of ['avoid','customExercises','routines','sessions']) if(!Array.isArray(out[k])) out[k] = [];
   if(!out.startLevels || typeof out.startLevels !== 'object') out.startLevels = {};
+  // v1 -> v2: soort 'kort' wordt 'skill' of 'stretch'
+  for(const s of out.sessions){
+    if(s.type === 'kort'){ s.type = (s.exercises || []).length && s.exercises.every(e => (EX[e.ex] || {}).kind === 'stretch') ? 'stretch' : 'skill'; }
+    if(!TYPES[s.type]) s.type = 'kracht';
+  }
+  if(out.draft && !TYPES[out.draft.type]){
+    out.draft.type = (out.draft.exercises || []).length && out.draft.exercises.every(e => (EX[e.ex] || {}).kind === 'stretch') ? 'stretch' : 'kracht';
+  }
   out.schemaVersion = SCHEMA;
   return out;
 }
@@ -177,21 +364,22 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
 const fmt1 = n => (Math.round(n*10)/10).toString().replace('.', ',');
 const mmss = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); };
+const secsLabel = s => s >= 60 && s % 60 === 0 ? (s/60) + ' min' : (s >= 60 ? mmss(s) : s + ' s');
 const DAYS = ['zo','ma','di','wo','do','vr','za'];
 const MONTHS = ['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
 const dlabel = iso => { const d = new Date(iso); return DAYS[d.getDay()] + ' ' + d.getDate() + ' ' + MONTHS[d.getMonth()]; };
-function exInfo(id){ return EX[id] || (D.customExercises.find(e => e.id === id)) || {name:id,m:'reps',cues:'',mistake:''}; }
+function exInfo(id){ return EX[id] || (D.customExercises.find(e => e.id === id)) || {id, name:id, m:'reps', kind:'kracht', cues:'', mistake:'', body:''}; }
 function valOf(set, m){ return m === 'reps' ? (set.reps || 0) : (set.hold || 0); }
 function fmtVal(v, m){ return m === 'reps' ? v + ' reps' : fmt1(v) + ' s'; }
 function pathOf(exId){ for(const p of PATHS){ const i = p.steps.findIndex(s => s[0] === exId); if(i >= 0) return {path:p, index:i, target:p.steps[i][1]}; } return null; }
-function bestOf(exId, sessions = D.sessions){
-  const m = exInfo(exId).m; let best = 0;
-  for(const s of sessions) for(const e of s.exercises) if(e.ex === exId) for(const st of e.sets) best = Math.max(best, valOf(st, m));
-  const sl = startBest(exId); return Math.max(best, sl);
-}
 function startBest(exId){
   for(const p of PATHS){ const L = D.startLevels[p.id]; if(L && L.currentEx === exId && L.best) return L.best; }
   return 0;
+}
+function bestOf(exId, sessions = D.sessions){
+  const m = exInfo(exId).m; let best = 0;
+  for(const s of sessions) for(const e of s.exercises) if(e.ex === exId) for(const st of e.sets) best = Math.max(best, valOf(st, m));
+  return Math.max(best, startBest(exId));
 }
 function lastSetsOf(exId){
   for(let i = D.sessions.length - 1; i >= 0; i--){ const e = D.sessions[i].exercises.find(x => x.ex === exId); if(e) return {date:D.sessions[i].date, sets:e.sets}; }
@@ -210,6 +398,49 @@ function modal(title, text, buttons){
     m.appendChild(row); bg.appendChild(m); document.body.appendChild(bg);
   });
 }
+
+/* ============ Voortgang: status per stap en XP ============ */
+function sessionBest(s, exId){
+  const e = s.exercises.find(x => x.ex === exId); if(!e || !e.sets.length) return null;
+  const m = exInfo(exId).m; return Math.max(...e.sets.map(st => valOf(st, m)));
+}
+function stepRaw(path, i, sessions){
+  const [exId, target] = path.steps[i];
+  const attempts = []; for(const s of sessions){ const b = sessionBest(s, exId); if(b !== null) attempts.push(b); }
+  const hits = attempts.filter(b => b >= target).length;
+  const L = D.startLevels[path.id];
+  const fromStart = !!L && L.mastered >= i;
+  const last3 = attempts.slice(-3);
+  const regressed = last3.length === 3 && last3.every(b => b < target);
+  return {exId, target, attempts, hits, fromStart, earned: hits >= REQUIRED_HITS, regressed};
+}
+function pathState(path, sessions = D.sessions){
+  const raw = path.steps.map((_, i) => stepRaw(path, i, sessions));
+  // een behaalde latere stap betekent dat de eerdere ook behaald zijn
+  let laterDone = false;
+  for(let i = raw.length - 1; i >= 0; i--){ raw[i].achieved = raw[i].fromStart || raw[i].earned || laterDone; if(raw[i].achieved) laterDone = true; }
+  let open = true;
+  return raw.map((r, i) => {
+    let status;
+    if(r.achieved) status = (r.regressed && (r.earned || r.fromStart)) ? 'redo' : 'done';
+    else if(open){ status = 'current'; open = false; }
+    else status = 'locked';
+    if(!r.achieved) open = false;
+    return Object.assign(r, {status, best:bestOf(r.exId, sessions)});
+  });
+}
+function earnedSteps(sessions = D.sessions){
+  const out = new Set();
+  for(const p of PATHS) pathState(p, sessions).forEach((r, i) => { if(r.earned && !r.fromStart) out.add(p.id + ':' + i); });
+  return out;
+}
+function xpTotal(){
+  let xp = D.sessions.length * XP.session;
+  for(const s of D.sessions) xp += (s.prs ? s.prs.length : 0) * XP.pr;
+  xp += earnedSteps().size * XP.step;
+  return xp;
+}
+function levelOf(xp){ let lv = 1, need = 250, acc = 0; while(xp >= acc + need){ acc += need; lv++; need = 250 * lv; } return {lv, into:xp - acc, need}; }
 
 /* ============ Geluid, stem, trillen, scherm aan ============ */
 let audioCtx = null;
@@ -237,23 +468,24 @@ async function keepAwake(on){
 document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible' && T) keepAwake(true); });
 
 /* ============ UI-staat ============ */
-const UI = {tab:'today', sheet:null, overlay:null, ob:{step:0}};
+const UI = {tab:'today', sheet:null, overlay:null, ob:{step:0}, path:'planche', filter:'alle', q:''};
 const ICON = {
   today:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>',
-  ex:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="5" r="2.5"/><path d="M12 8v13M12 21V8M7 21l5-8 5 8M5 11h14"/></svg>',
+  skills:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="4.5" r="2.5"/><circle cx="12" cy="19.5" r="2.5"/><circle cx="5" cy="12" r="2"/><circle cx="19" cy="12" r="2"/><path d="M12 7v10M7 12h3M14 12h3"/></svg>',
+  ex:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>',
   profile:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>'
 };
-
 function render(){
   const app = $('#app');
   if(!D.meta.onboarded){ app.innerHTML = renderOnboarding(); return; }
   let body = '';
   if(UI.tab === 'today') body = renderToday();
+  else if(UI.tab === 'skills') body = renderSkills();
   else if(UI.tab === 'ex') body = renderExercises();
   else body = renderProfile();
   app.innerHTML = `<main class="page">${body}</main>
   <nav class="tabs"><div class="in">
-    ${[['today','Vandaag'],['ex','Oefeningen'],['profile','Profiel']].map(([k,l]) => `<button data-a="tab" data-v="${k}" class="${UI.tab===k?'on':''}" aria-label="${l}">${ICON[k]}<span>${l}</span></button>`).join('')}
+    ${[['today','Vandaag'],['skills','Skills'],['ex','Oefeningen'],['profile','Profiel']].map(([k,l]) => `<button data-a="tab" data-v="${k}" class="${UI.tab===k?'on':''}" aria-label="${l}">${ICON[k]}<span>${l}</span></button>`).join('')}
   </div></nav>`;
   renderLayer();
 }
@@ -284,10 +516,9 @@ function renderOnboarding(){
       ${PATHS.map(p => obPathCard(p)).join('')}
       <div class="row" style="margin-top:auto;padding-top:8px"><button class="btn ghost" style="flex:1" data-a="ob-back">Terug</button><button class="btn primary" style="flex:2" data-a="ob-next">Volgende</button></div>`;
   } else {
-    const st = D.settings;
     inner = `<div><div class="small sec">Stap 3 van 3</div><h1 class="mt4">Timers en ritme</h1>
       <p class="sec small mt4">Dit kun je later wijzigen onder Profiel.</p></div>
-      <div class="card">${settingsFields(st)}</div>
+      <div class="card">${settingsFields(D.settings)}</div>
       <div class="row" style="margin-top:auto;padding-top:8px"><button class="btn ghost" style="flex:1" data-a="ob-back">Terug</button><button class="btn primary" style="flex:2" data-a="ob-finish">Kalos starten</button></div>`;
   }
   return `<main class="page" style="padding-bottom:24px;min-height:100dvh"><div class="row" style="gap:6px">${bars}</div>${inner}</main>`;
@@ -319,7 +550,7 @@ function settingsFields(st){
   return `
   <label class="field"><span>Rust tussen sets</span><div class="stepper"><button data-a="set" data-k="rest" data-v="-15" aria-label="Minder rust">−</button><span class="val">${mmss(st.rest)}</span><button data-a="set" data-k="rest" data-v="15" aria-label="Meer rust">+</button></div></label>
   <label class="field"><span>Aftellen voor een hold</span><div class="stepper"><button data-a="set" data-k="prep" data-v="-1" aria-label="Korter">−</button><span class="val">${st.prep} s</span><button data-a="set" data-k="prep" data-v="1" aria-label="Langer">+</button></div></label>
-  <label class="field"><span>Korte sessies per week</span><div class="stepper"><button data-a="set" data-k="shortPerWeek" data-v="-1" aria-label="Minder">−</button><span class="val">${st.shortPerWeek}</span><button data-a="set" data-k="shortPerWeek" data-v="1" aria-label="Meer">+</button></div></label>
+  <label class="field"><span>Korte sessies per week (skill en stretch)</span><div class="stepper"><button data-a="set" data-k="shortPerWeek" data-v="-1" aria-label="Minder">−</button><span class="val">${st.shortPerWeek}</span><button data-a="set" data-k="shortPerWeek" data-v="1" aria-label="Meer">+</button></div></label>
   <label class="field" data-a="toggle" data-k="voice"><span>Stem telt af (3, 2, 1)</span><span class="switch ${st.voice?'on':''}" role="switch" aria-checked="${st.voice}"></span></label>
   <label class="field" data-a="toggle" data-k="vibrate"><span>Trillen bij doel en einde rust</span><span class="switch ${st.vibrate?'on':''}" role="switch" aria-checked="${st.vibrate}"></span></label>`;
 }
@@ -332,28 +563,39 @@ function renderToday(){
   const now = new Date();
   const ws = weekStart();
   const week = D.sessions.filter(s => new Date(s.date) >= ws);
-  const kracht = week.filter(s => s.type === 'kracht').length;
-  const kort = week.filter(s => s.type === 'kort').length;
+  const n = t => week.filter(s => s.type === t).length;
+  const kort = n('skill') + n('stretch');
   const target = D.settings.shortPerWeek;
   const recent = D.sessions.slice(-5).reverse();
   const needBackup = D.sessions.length > 0 && (!D.meta.lastBackup || (Date.now() - new Date(D.meta.lastBackup)) > 7*864e5);
+  const xp = xpTotal(), L = levelOf(xp);
   const dr = D.draft;
-  let draftCard = '';
+  let main = '';
   if(dr){
-    const n = dr.exercises.reduce((a,e) => a + e.sets.length, 0);
+    const t = TYPES[dr.type];
+    const sets = dr.exercises.reduce((a,e) => a + e.sets.length, 0);
     const min = Math.max(1, Math.round((Date.now() - dr.start)/60000));
-    draftCard = `<div class="card accent"><div class="between"><span class="small" style="color:var(--accent)">Training bezig</span><span class="small sec">${min} min · ${n} ${n===1?'set':'sets'}</span></div>
-      <p class="mt4" style="font-size:15px">${dr.exercises.length ? dr.exercises.map(e => esc(exInfo(e.ex).name)).join(', ') : 'Nog geen sets gelogd.'}</p>
-      <div class="row mt8"><button class="btn ghost" style="flex:1" data-a="tab" data-v="ex">Oefening toevoegen</button><button class="btn primary" style="flex:1" data-a="finish">Afronden</button></div></div>`;
+    main = `<div class="card accent" style="border-color:${t.color}"><div class="between"><span class="small" style="color:${t.color}">${t.label} bezig</span><span class="small sec">${min} min · ${sets} ${sets===1?'set':'sets'}</span></div>
+      <p class="mt4" style="font-size:15px">${dr.exercises.length ? dr.exercises.map(e => esc(exInfo(e.ex).name)).join(', ') : 'Nog niets gelogd.'}</p>
+      <div class="row mt8"><button class="btn ghost" style="flex:1" data-a="tab" data-v="ex">${dr.type === 'stretch' ? 'Stretch kiezen' : 'Oefening kiezen'}</button><button class="btn primary" style="flex:1" data-a="finish">Afronden</button></div></div>`;
+  } else {
+    main = `<h2 class="mt4">Wat ga je doen?</h2>
+      ${Object.entries(TYPES).map(([k,t]) => `<button class="typebtn" data-a="start-type" data-v="${k}">
+        <span class="ic" style="background:${t.soft};color:${t.ink}">${t.letter}</span>
+        <span style="flex:1"><span style="display:block;font-weight:600">${t.label}</span><span class="small sec">${t.desc}</span></span>
+        <span class="sec" style="font-size:20px">›</span></button>`).join('')}`;
   }
   return `
-  <div class="between"><div><h1>Vandaag</h1><div class="small sec">${DAYS[now.getDay()]} ${now.getDate()} ${MONTHS[now.getMonth()]}</div></div>${logoSvg(40)}</div>
+  <div class="between" style="align-items:center"><div><h1>Vandaag</h1><div class="small sec">${DAYS[now.getDay()]} ${now.getDate()} ${MONTHS[now.getMonth()]}</div></div>
+    <div class="xpchip"><span class="lv">${L.lv}</span><span class="small">${xp.toLocaleString('nl-NL')} XP</span></div></div>
+  <div class="bar" style="height:6px"><i style="width:${Math.round(L.into / L.need * 100)}%;background:var(--gold)"></i></div>
   ${needBackup ? `<button class="card warn" style="text-align:left" data-a="export"><div class="small" style="font-weight:600">Tijd voor een back-up</div><div class="small mt4">${D.meta.lastBackup ? 'Laatste back-up ' + Math.floor((Date.now()-new Date(D.meta.lastBackup))/864e5) + ' dagen geleden.' : 'Je hebt nog geen back-up gemaakt.'} Tik om je data te exporteren.</div></button>` : ''}
-  ${draftCard || `<div class="card"><div class="small" style="color:var(--accent)">Klaar om te trainen?</div><p class="mt4" style="font-size:15px">Kies een oefening en start de timer of log je reps. Na afloop rond je de training in één keer af.</p><button class="btn primary block mt8" data-a="tab" data-v="ex">Start training</button></div>`}
+  ${main}
   <div class="grid2">
+    <div class="card kpi"><div class="l">Krachttrainingen deze week</div><div class="v">${n('kracht')}</div><div class="tiny sec mt4">doel 1–2</div></div>
     <div class="card kpi"><div class="l">Korte sessies deze week</div><div class="v">${kort} / ${target}</div>
+      <div class="tiny sec mt4">${n('skill')} skill · ${n('stretch')} stretch</div>
       <div class="row mt8" style="gap:5px">${Array.from({length:target}, (_,i) => `<div style="flex:1;height:6px;border-radius:3px;background:${i<kort?'var(--accent)':'var(--line)'}"></div>`).join('')}</div></div>
-    <div class="card kpi"><div class="l">Krachttrainingen deze week</div><div class="v">${kracht}</div><div class="tiny sec mt4">doel 1–2</div></div>
   </div>
   <h2 class="mt8">Laatste trainingen</h2>
   ${recent.length ? `<div class="card" style="padding:4px 16px"><div class="list">${recent.map(sessionRow).join('')}</div></div>` : `<div class="empty small">Nog geen trainingen. Je eerste training verschijnt hier.</div>`}`;
@@ -362,98 +604,192 @@ function sessionRow(s){
   const comp = COMPLAINTS.filter(([k]) => s.complaints && s.complaints[k]).map(([k,l]) => l.toLowerCase() + (s.complaints[k] === 2 ? ' flink' : ' licht'));
   const rpes = s.exercises.map(e => e.rpe).filter(Boolean);
   const rpe = rpes.length ? Math.max(...rpes) : null;
-  const right = comp.length ? `<span class="tag" style="background:var(--warn-soft);color:var(--warn-text)">${esc(comp.join(', '))}</span>` : (s.prs && s.prs.length ? `<span class="tag gold">${s.prs.length} PR</span>` : `<span class="tag">${s.type === 'kort' ? 'kort' : 'kracht'}</span>`);
+  const tag = `<span class="tag ${s.type}">${KIND_LABEL[s.type] || s.type}</span>`;
+  const extra = comp.length ? `<span class="tag warn">${esc(comp.join(', '))}</span>` : (s.prs && s.prs.length ? `<span class="tag gold">${s.prs.length} PR</span>` : '');
   return `<div class="li"><div style="flex:1;min-width:0"><div>${esc(s.exercises.map(e => exInfo(e.ex).name).slice(0,3).join(', ') || 'Training')}${s.exercises.length>3?' …':''}</div>
-    <div class="tiny sec mt4">${dlabel(s.date)} · ${s.durationMin} min${rpe ? ' · RPE ' + rpe : ''}</div></div>${right}</div>`;
+    <div class="tiny sec mt4">${dlabel(s.date)} · ${s.durationMin} min${rpe ? ' · RPE ' + rpe : ''}</div></div><div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end">${tag}${extra}</div></div>`;
 }
 
-/* ============ Oefeningen ============ */
+/* ============ Skills (skill tree) ============ */
+function renderSkills(){
+  const p = PATHS.find(x => x.id === UI.path) || PATHS[0];
+  const st = pathState(p);
+  const done = st.filter(r => r.status === 'done' || r.status === 'redo').length;
+  const cur = st.find(r => r.status === 'current');
+  const supports = p.support;
+  const nodes = st.map((r, i) => ({r, i})).reverse();
+  return `<h1>Skills</h1>
+  <div class="chips">${PATHS.map(x => `<button class="chip ${x.id===p.id?'on':''}" data-a="path" data-v="${x.id}">${x.star?'★ ':''}${esc(x.name)}</button>`).join('')}</div>
+  <div class="between small sec"><span>${done} van ${p.steps.length} stappen behaald</span>${cur ? `<span>Nu: ${esc(exInfo(cur.exId).name)}</span>` : `<span style="color:var(--gold-text)">Pad voltooid</span>`}</div>
+  <div class="tree mt4"><div class="vline"></div>
+  ${nodes.map(({r, i}) => treeNode(p, r, i, supports)).join('')}
+  </div>
+  <div class="chips mt8 tiny sec" style="gap:12px">
+    <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--gold);margin-right:5px"></span>Behaald</span>
+    <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--accent);margin-right:5px"></span>Bezig</span>
+    <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;border:2px dashed var(--warn);box-sizing:border-box;margin-right:5px"></span>Opnieuw bewijzen</span>
+    <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--line);margin-right:5px"></span>Op slot</span>
+  </div>
+  <p class="tiny sec">Een stap is behaald als je het doel in ${REQUIRED_HITS} verschillende trainingen haalt. Haal je het in je laatste 3 pogingen niet meer, dan moet je hem opnieuw bewijzen; één keer halen is dan genoeg.</p>`;
+}
+function treeNode(p, r, i, supports){
+  const e = exInfo(r.exId);
+  const lockSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6E747C" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>';
+  if(r.status === 'locked') return `<button class="tnode" data-a="open-ex" data-v="${r.exId}"><span class="dot">${lockSvg}</span><span class="tcard locked"><span style="display:block;color:#8A9098">${esc(e.name)}</span><span class="tiny" style="color:#6E747C">Doel ${r.target} ${UNIT(e.m)} · ${REQUIRED_HITS} trainingen</span></span></button>`;
+  if(r.status === 'done') return `<button class="tnode" data-a="open-ex" data-v="${r.exId}"><span class="dot done">✓</span><span class="tcard"><span style="display:block">${esc(e.name)}</span><span class="tiny" style="color:var(--gold-text)">Behaald${r.fromStart && !r.earned ? ' bij het instellen' : ''} · beste ${r.best ? fmtVal(r.best, e.m) : '–'}</span></span></button>`;
+  if(r.status === 'redo') return `<button class="tnode" data-a="open-ex" data-v="${r.exId}"><span class="dot redo">!</span><span class="tcard" style="border:1px solid var(--warn)"><span style="display:block">${esc(e.name)}</span><span class="tiny" style="color:var(--warn-text)">Opnieuw bewijzen · haal ${r.target} ${UNIT(e.m)} één keer</span></span></button>`;
+  const pct = Math.min(100, Math.round((r.best || 0) / r.target * 100));
+  const pips = Array.from({length:REQUIRED_HITS}, (_, k) => `<i class="${k < r.hits ? 'd' : ''}"></i>`).join('');
+  return `<div class="tnode" style="align-items:flex-start"><span class="dot cur" style="margin-top:14px">${i+1}</span>
+    <div class="tcard cur"><button style="width:100%;text-align:left" data-a="open-ex" data-v="${r.exId}">
+      <div class="between"><span style="font-weight:600;font-size:17px">${esc(e.name)}</span><span class="small sec">${r.best ? fmtVal(r.best, e.m).replace(' reps','') : '–'} / ${r.target} ${UNIT(e.m)}</span></div>
+      <div class="bar mt8"><i style="width:${pct}%"></i></div>
+      <div class="row mt8" style="gap:8px"><span class="pips">${pips}</span><span class="tiny sec">doel gehaald in ${Math.min(r.hits, REQUIRED_HITS)} van ${REQUIRED_HITS} trainingen</span></div></button>
+      <div class="chips mt8">${supports.map(id => `<button class="chip" style="font-size:12px;min-height:30px;padding:5px 9px" data-a="open-ex" data-v="${id}">+ ${esc(exInfo(id).name)}</button>`).join('')}</div>
+    </div></div>`;
+}
+
+/* ============ Oefeningen (bibliotheek) ============ */
+function allowedKinds(){ return D.draft ? TYPES[D.draft.type].kinds : ['kracht','skill','stretch']; }
 function renderExercises(){
-  return `<h1>Oefeningen</h1>
-  <p class="small sec">Tik een oefening om de timer te starten of reps te loggen. De echte skill tree met vrijspelen komt in de volgende versie.</p>
-  ${PATHS.map(p => {
-    const L = D.startLevels[p.id] || {mastered:-1};
-    return `<div class="card"><div class="between"><h2>${p.star?'★ ':''}${esc(p.name)}</h2><span class="tiny sec">${Math.max(0,L.mastered+1)} / ${p.steps.length} behaald</span></div>
-    <div class="list mt4">${p.steps.map((st,i) => exRow(st[0], i, st[1], L.mastered)).join('')}</div>
-    <div class="tiny sec mt8">Ondersteunend</div>
-    <div class="list">${p.support.map(id => exRow(id, null, null, null)).join('')}</div></div>`;
-  }).join('')}`;
+  const dr = D.draft;
+  const filters = dr ? (dr.type === 'stretch' ? [['stretch','Stretch']] : [['alle','Alle'],['kracht','Kracht'],['skill','Skill']]) : [['alle','Alle'],['kracht','Kracht'],['skill','Skill'],['stretch','Stretch']];
+  if(!filters.some(f => f[0] === UI.filter)) UI.filter = filters[0][0];
+  return `<div class="between"><h1>${dr && dr.type === 'stretch' ? 'Stretches' : 'Oefeningen'}</h1><span class="small sec">${Object.keys(EX).length} in totaal</span></div>
+  ${dr ? `<div class="small" style="color:${TYPES[dr.type].color}">${TYPES[dr.type].label} bezig: je ziet alleen wat daarbij hoort.</div>` : ''}
+  <input type="search" id="exSearch" placeholder="Zoek, bijvoorbeeld lever of split" value="${esc(UI.q)}" aria-label="Zoeken">
+  ${filters.length > 1 ? `<div class="chips">${filters.map(([k,l]) => `<button class="chip ${UI.filter===k?'on':''}" data-a="filter" data-v="${k}">${l}</button>`).join('')}</div>` : ''}
+  <div id="exList">${exListHtml()}</div>`;
 }
-function exRow(id, i, target, mastered){
-  const e = exInfo(id); const best = bestOf(id);
-  let dot = '', tag = '';
-  if(i !== null){
-    const done = i <= mastered, cur = i === mastered + 1;
-    dot = `<div class="dot ${done?'done':(cur?'cur':'')}">${done ? '✓' : i+1}</div>`;
-    tag = cur ? `<span class="tag cur">${best ? fmtVal(best, e.m) : '–'} / ${target} ${UNIT(e.m)}</span>` : (done ? `<span class="tag gold">behaald</span>` : `<span class="tag">doel ${target} ${UNIT(e.m)}</span>`);
-  } else {
-    dot = `<div class="dot" style="width:28px;height:28px;font-size:11px;margin:0 4px">+</div>`;
-    tag = best ? `<span class="tag">${fmtVal(best, e.m)}</span>` : '';
-  }
-  return `<button class="li" data-a="open-ex" data-v="${id}">${dot}<div style="flex:1;min-width:0"><div>${esc(e.name)}</div><div class="tiny sec">${e.m==='reps'?'herhalingen':(e.m==='stretch'?'stretch':'hold')}</div></div>${tag}</button>`;
+function exListHtml(){
+  const kinds = allowedKinds().filter(k => UI.filter === 'alle' || k === UI.filter);
+  const q = UI.q.trim().toLowerCase();
+  const items = Object.values(EX).filter(e => kinds.includes(e.kind) && (!q || e.name.toLowerCase().includes(q) || e.body.toLowerCase().includes(q)));
+  if(!items.length) return `<div class="empty small">Niets gevonden${q ? ' voor "' + esc(UI.q) + '"' : ''}.</div>`;
+  const order = [...BODY_CALI, ...BODY_STRETCH];
+  return order.map(body => {
+    const list = items.filter(e => e.body === body); if(!list.length) return '';
+    return `<h2 class="mt8" style="font-size:16px;margin-bottom:4px">${esc(body)}</h2><div class="card" style="padding:2px 16px"><div class="list">${list.map(exRow).join('')}</div></div>`;
+  }).join('');
 }
+function exRow(e){
+  const best = bestOf(e.id);
+  const pi = pathOf(e.id);
+  const sub = e.kind === 'stretch' ? (e.stype ? e.stype + ' · ' : '') + secsLabel(e.secs) + (e.perSide ? ' per kant' : '') : (e.m === 'reps' ? 'herhalingen' : 'hold') + ' · ' + LVL[e.lvl];
+  const right = best && e.m !== 'stretch' ? `<span class="tag">${fmtVal(best, e.m)}</span>` : (pi ? `<span class="tag ${e.kind}">${esc(pi.path.name)}</span>` : '');
+  return `<button class="li" data-a="open-ex" data-v="${e.id}"><div style="flex:1;min-width:0"><div>${esc(e.name)}</div><div class="tiny sec">${esc(sub)}</div></div>${right}</button>`;
+}
+
+/* ============ Oefening openen ============ */
 function renderSheet(){
   const id = UI.sheet; const e = exInfo(id); const pi = pathOf(id); const best = bestOf(id); const last = lastSetsOf(id);
+  let status = '';
+  if(pi){
+    const r = pathState(pi.path)[pi.index];
+    const pips = Array.from({length:REQUIRED_HITS}, (_, k) => `<i class="${k < r.hits ? 'd' : ''}"></i>`).join('');
+    const word = {done:'<span style="color:var(--gold-text)">Behaald</span>', redo:'<span style="color:var(--warn-text)">Opnieuw bewijzen</span>', current:'<span style="color:var(--accent-text)">Bezig</span>', locked:'<span class="sec">Op slot: eerst de vorige stap</span>'}[r.status];
+    status = `<div class="row small" style="gap:10px;flex-wrap:wrap">${word}<span class="pips">${pips}</span><span class="sec">${Math.min(r.hits, REQUIRED_HITS)} van ${REQUIRED_HITS} trainingen</span></div>`;
+  }
+  const isStretch = e.kind === 'stretch' && e.m === 'stretch';
+  const head = isStretch ? `${esc(e.stype || 'Stretch')} · ${secsLabel(pi ? pi.target : e.secs)}${e.perSide ? ' per kant' : ''}` : (pi ? esc(pi.path.name) + ' · stap ' + (pi.index+1) + ' · doel ' + pi.target + ' ' + UNIT(e.m) : KIND_LABEL[e.kind] + ' · ' + LVL[e.lvl]);
+  const supports = pi ? pi.path.support : [];
   return `<div class="sheet-bg" data-a="close-sheet"><div class="sheet" data-stop="1" role="dialog" aria-label="${esc(e.name)}">
     <div class="grab"></div>
     <div class="between" style="align-items:flex-start"><div><h2 style="font-size:21px">${esc(e.name)}</h2>
-      <div class="small sec mt4">${pi ? esc(pi.path.name) + ' · stap ' + (pi.index+1) + ' · doel ' + pi.target + ' ' + UNIT(e.m) : 'Ondersteunende oefening'}</div></div>
-      <div style="text-align:right"><div style="font-size:22px;font-weight:700;color:var(--accent-text)">${best ? fmtVal(best, e.m) : '–'}</div><div class="tiny sec">beste</div></div></div>
+      <div class="small sec mt4">${head}</div></div>
+      ${!isStretch ? `<div style="text-align:right"><div style="font-size:22px;font-weight:700;color:var(--accent-text)">${best ? fmtVal(best, e.m) : '–'}</div><div class="tiny sec">beste</div></div>` : ''}</div>
+    ${status}
+    ${sketchSvg(id)}
     ${last ? `<div class="small sec">Laatst ${dlabel(last.date)}: ${last.sets.map(s => e.m==='reps' ? s.reps + (s.kg ? '+' + fmt1(s.kg) + 'kg' : '') : fmt1(s.hold)).join(' · ')} ${UNIT(e.m)}</div>` : ''}
     <div style="display:flex;flex-direction:column;gap:8px">
       ${e.cues ? `<p style="font-size:15px"><span style="color:var(--accent-text);font-weight:600">Cue </span>${esc(e.cues)}</p>` : ''}
       ${e.mistake ? `<p style="font-size:15px"><span style="color:var(--warn);font-weight:600">Fout </span>${esc(e.mistake)}</p>` : ''}
       ${e.lighter ? `<p class="small sec">Lichter: ${esc(e.lighter)}</p>` : ''}
+      <p class="tiny sec">Materiaal: ${esc(e.equip || 'geen')}</p>
     </div>
-    <div class="row"><button class="btn primary" style="flex:2" data-a="start" data-v="${id}">${e.m==='reps' ? 'Reps loggen' : 'Start hold-timer'}</button><button class="btn ghost" style="flex:1" data-a="close-sheet">Sluiten</button></div>
+    ${supports.length ? `<div><div class="tiny sec" style="margin-bottom:6px">Helpt je verder</div><div class="chips">${supports.map(s => `<button class="chip" data-a="open-ex" data-v="${s}">${esc(exInfo(s).name)}</button>`).join('')}</div></div>` : ''}
+    <div class="row"><button class="btn primary" style="flex:2" data-a="start" data-v="${id}">${isStretch ? 'Start stretch' : (e.m==='reps' ? 'Reps loggen' : 'Start hold-timer')}</button><button class="btn ghost" style="flex:1" data-a="close-sheet">Sluiten</button></div>
   </div></div>`;
 }
 
 /* ============ Training (draft) ============ */
-function ensureDraft(){ if(!D.draft){ D.draft = {id:uid(), start:Date.now(), exercises:[]}; save(); } return D.draft; }
+function newDraft(type){ D.draft = {id:uid(), type, start:Date.now(), exercises:[]}; save(); }
 function addSet(exId, set){
-  const dr = ensureDraft();
+  const dr = D.draft;
   let e = dr.exercises.find(x => x.ex === exId);
   if(!e){ e = {ex:exId, sets:[], rpe:null}; dr.exercises.push(e); }
   e.sets.push(set); save();
 }
+async function startExercise(exId){
+  const e = exInfo(exId);
+  if(!D.draft){
+    if(e.kind === 'stretch'){ newDraft('stretch'); toast('Stretchtraining gestart'); }
+    else {
+      const t = await modal('Welke training start je?', 'Je kiest één keer per training. Kracht en skill houd ik apart bij van stretch.', [
+        {label:'Krachttraining', value:'kracht', kind:'primary'}, {label:'Skill-training', value:'skill'}, {label:'Annuleren', value:null}]);
+      if(!t) return;
+      newDraft(t);
+    }
+  } else if(!TYPES[D.draft.type].kinds.includes(e.kind)){
+    const go = await modal('Hoort bij een andere training', `${e.name} hoort bij een ${e.kind === 'stretch' ? 'stretchtraining' : 'kracht- of skill-training'}. Je bent nu bezig met een ${TYPES[D.draft.type].label.toLowerCase()}. Rond die eerst af.`, [
+      {label:'Training afronden', value:true, kind:'primary'}, {label:'Annuleren', value:false}]);
+    if(go){ UI.sheet = null; openFinish(); }
+    return;
+  }
+  openTimer(exId);
+}
 
 /* ============ Timer ============ */
-let T = null; // {exId, m, target, phase, t0, value, setNo, reached, spoken, restTotal, kg, reps, paused, pausedLeft}
+let T = null;
 let tick = null;
 function openTimer(exId){
-  ensureDraft();
   const e = exInfo(exId); const pi = pathOf(exId);
   const lastE = D.draft.exercises.find(x => x.ex === exId);
   const prev = lastSetsOf(exId);
   const lastReps = prev && prev.sets.length ? prev.sets[0].reps : (pi ? pi.target : 8);
-  T = {exId, m:e.m, target: pi ? pi.target : null, phase:null, t0:0, value:0, setNo:(lastE ? lastE.sets.length : 0) + 1, reached:false, spoken:{}, restTotal:D.settings.rest, reps:lastReps || 8, kg:0, best:bestOf(exId)};
+  const isStretch = e.m === 'stretch';
+  T = {exId, m:e.m, stretch:isStretch, target: pi ? pi.target : (isStretch ? e.secs : null), perSide:isStretch && e.perSide, side:1, phase:null, t0:0, value:0,
+       setNo:(lastE ? lastE.sets.length : 0) + 1, reached:false, spoken:{}, restTotal:D.settings.rest, reps:lastReps || 8, kg:0, best:bestOf(exId), dur:0, done:0};
+  if(isStretch) T.dur = T.target || 30;
   UI.sheet = null;
   keepAwake(true);
   if(e.m === 'reps') startPhase('reps'); else startPhase('prep');
 }
 function startPhase(ph){
-  T.phase = ph; T.t0 = performance.now(); T.spoken = {}; T.paused = false;
+  T.phase = ph; T.t0 = performance.now(); T.spoken = {};
   if(ph === 'hold'){ T.reached = false; beep(990, 220); buzz(60); }
+  if(ph === 'stretch'){ beep(990, 220); buzz(60); if(T.perSide) say(T.side === 1 ? 'links' : 'rechts'); }
+  if(ph === 'switch'){ buzz([150]); say('wissel'); }
   if(ph === 'rest'){ T.restTotal = D.settings.rest; }
   drawTimer();
   clearInterval(tick); tick = setInterval(onTick, 100);
 }
-function elapsed(){ return T.paused ? T.pausedAt : (performance.now() - T.t0)/1000; }
+function elapsed(){ return (performance.now() - T.t0)/1000; }
 function onTick(){
   if(!T) return;
   const el = elapsed();
   if(T.phase === 'prep'){
     const left = D.settings.prep - el;
     countdownVoice(left);
-    if(left <= 0){ startPhase('hold'); return; }
-    setText('#tBig', Math.ceil(left)); setRing(1 - left / D.settings.prep);
+    if(left <= 0){ startPhase(T.stretch ? 'stretch' : 'hold'); return; }
+    setText('#tBig', Math.ceil(left)); setRing(1 - left / Math.max(1, D.settings.prep));
   } else if(T.phase === 'hold'){
     T.value = el;
     setText('#tBig', fmt1(el));
     if(T.target){ setRing(Math.min(1, el / T.target));
-      if(!T.reached && el >= T.target){ T.reached = true; buzz([200,100,200]); beep(1320, 260); say('doel'); setText('#tSub', 'Doel gehaald, hou vast of stop'); } }
+      if(!T.reached && el >= T.target){ T.reached = true; buzz([200,100,200]); beep(1320, 260); say('doel'); setText('#tSub', 'doel gehaald'); } }
     else setRing((el % 60)/60);
+  } else if(T.phase === 'stretch'){
+    const left = T.dur - el;
+    countdownVoice(left);
+    if(left <= 0){ T.done += T.dur;
+      if(T.perSide && T.side === 1){ T.side = 2; startPhase('switch'); }
+      else finishStretch(); return; }
+    setText('#tBig', mmss(left)); setRing(1 - left / T.dur);
+  } else if(T.phase === 'switch'){
+    const left = 5 - el;
+    if(left <= 0){ startPhase('stretch'); return; }
+    setText('#tBig', Math.ceil(left)); setRing(1 - left / 5);
   } else if(T.phase === 'rest'){
     const left = T.restTotal - el;
     countdownVoice(left);
@@ -462,6 +798,12 @@ function onTick(){
       return; }
     setText('#tBig', mmss(left)); setRing(1 - left / T.restTotal);
   }
+}
+function finishStretch(){
+  const secs = Math.round(T.done);
+  if(secs >= 5){ addSet(T.exId, {hold:T.perSide ? Math.round(secs/2) : secs, sides:T.perSide ? 2 : 1, source:'timer'}); }
+  buzz([300,100,300]); beep(1320, 300); say('klaar');
+  T.phase = 'sdone'; clearInterval(tick); drawTimer();
 }
 function countdownVoice(left){
   for(const n of [3,2,1]){
@@ -473,30 +815,42 @@ function setRing(f){ const c = $('#tRing'); if(c) c.setAttribute('stroke-dashoff
 function drawTimer(){
   const e = exInfo(T.exId); const dr = D.draft;
   const done = (dr.exercises.find(x => x.ex === T.exId) || {sets:[]}).sets;
-  const setbars = `<div class="setbars">${done.map(() => '<i class="d"></i>').join('')}<i style="background:var(--accent-text)"></i></div>`;
-  const prMark = (T.phase === 'hold' && T.target && T.best && T.m !== 'reps') ? (() => { const a = Math.min(.999, T.best / T.target) * 2 * Math.PI; return `<circle cx="${(140 + 122*Math.sin(a)).toFixed(1)}" cy="${(140 - 122*Math.cos(a)).toFixed(1)}" r="7" fill="#E8B84A" stroke="#0E1013" stroke-width="2"/>`; })() : '';
+  const setbars = T.stretch ? '' : `<div class="setbars">${done.map(() => '<i class="d"></i>').join('')}<i style="background:var(--accent-text)"></i></div>`;
+  const prMark = (T.phase === 'hold' && T.target && T.best) ? (() => { const a = Math.min(.999, T.best / T.target) * 2 * Math.PI; return `<circle cx="${(140 + 122*Math.sin(a)).toFixed(1)}" cy="${(140 - 122*Math.cos(a)).toFixed(1)}" r="7" fill="#E8B84A" stroke="#0E1013" stroke-width="2"/>`; })() : '';
   const ring = (big, sub, color) => `<svg width="280" height="280" viewBox="0 0 280 280" role="img" aria-label="Timer">
     <circle cx="140" cy="140" r="122" fill="none" stroke="#1F232A" stroke-width="16"/>
     <circle id="tRing" cx="140" cy="140" r="122" fill="none" stroke="${color}" stroke-width="16" stroke-linecap="round" stroke-dasharray="767" stroke-dashoffset="767" transform="rotate(-90 140 140)"/>
     ${prMark}
     <text id="tBig" x="140" y="158" text-anchor="middle" fill="#ECEEF1" font-size="72" font-weight="700">${big}</text>
     <text id="tSub" x="140" y="194" text-anchor="middle" fill="#9BA1A9" font-size="16">${sub}</text></svg>`;
+  const two = (a, la, b, lb) => `<div class="grid2 mt8"><button class="btn ghost" style="height:60px" data-a="${a}">${la}</button><button class="btn ghost" style="height:60px" data-a="${b}">${lb}</button></div>`;
   let main = '', buttons = '', phaseLabel = '';
   if(T.phase === 'prep'){
     phaseLabel = 'Klaar maken';
     main = ring(Math.ceil(D.settings.prep), 'in positie komen', '#9BA1A9');
-    buttons = `<button class="btn big primary" data-a="t-skip">Nu starten</button>
-      <div class="grid2 mt8"><button class="btn ghost" style="height:60px" data-a="t-close">Stoppen</button><button class="btn ghost" style="height:60px" data-a="t-finish-ex">Klaar met oefening</button></div>`;
+    buttons = `<button class="btn big primary" data-a="t-skip">Nu starten</button>` + two('t-close','Stoppen','t-finish-ex','Klaar met oefening');
   } else if(T.phase === 'hold'){
     phaseLabel = 'Hold';
     main = ring('0', T.target ? 'doel ' + T.target + ' s' : 'tijd loopt', 'var(--accent)');
-    buttons = `<button class="btn big primary" data-a="t-stop">Stop · set bewaren</button>
-      <div class="grid2 mt8"><button class="btn ghost" style="height:60px" data-a="t-discard">Set weggooien</button><button class="btn ghost" style="height:60px" data-a="t-restart">Overnieuw</button></div>`;
+    buttons = `<button class="btn big primary" data-a="t-stop">Stop · set bewaren</button>` + two('t-discard','Set weggooien','t-restart','Overnieuw');
+  } else if(T.phase === 'stretch'){
+    phaseLabel = T.perSide ? (T.side === 1 ? 'Kant 1 van 2' : 'Kant 2 van 2') : 'Stretch';
+    main = ring(mmss(T.dur), T.perSide ? (T.side === 1 ? 'eerste kant' : 'tweede kant') : 'rustig ademen', 'var(--purple)');
+    buttons = `<button class="btn big primary" style="background:var(--purple);color:#1A1440" data-a="t-stretch-stop">Klaar</button>` + two('t-add15','+15 s','t-close','Stoppen');
+  } else if(T.phase === 'switch'){
+    phaseLabel = 'Wissel van kant';
+    main = ring('5', 'andere kant', '#9BA1A9');
+    buttons = `<button class="btn big primary" data-a="t-skipswitch">Nu verder</button>` + two('t-close','Stoppen','t-stretch-stop','Klaar');
+  } else if(T.phase === 'sdone'){
+    phaseLabel = 'Klaar';
+    main = `<div style="text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center">
+      <div style="width:96px;height:96px;border-radius:50%;background:#251F45;border:3px solid var(--purple);display:flex;align-items:center;justify-content:center;font-size:40px;color:#CFC6FF">✓</div>
+      <h2>${esc(e.name)} gedaan</h2><p class="sec small">${secsLabel(Math.round(T.done))}${T.perSide ? ', beide kanten' : ''}</p></div>`;
+    buttons = `<button class="btn big primary" style="background:var(--purple);color:#1A1440" data-a="t-next-stretch">Volgende stretch</button>` + two('t-again','Nog een keer','t-finish-ex','Naar overzicht');
   } else if(T.phase === 'rest'){
     phaseLabel = 'Rust';
     main = ring(mmss(T.restTotal), 'daarna set ' + T.setNo, '#5AA9FF');
-    buttons = `<button class="btn big primary" data-a="t-skiprest">Rust overslaan</button>
-      <div class="grid2 mt8"><button class="btn ghost" style="height:60px" data-a="t-addrest">+15 s</button><button class="btn ghost" style="height:60px" data-a="t-finish-ex">Klaar met oefening</button></div>`;
+    buttons = `<button class="btn big primary" data-a="t-skiprest">Rust overslaan</button>` + two('t-addrest','+15 s','t-finish-ex','Klaar met oefening');
   } else if(T.phase === 'reps'){
     phaseLabel = 'Set ' + T.setNo;
     main = `<div style="display:flex;flex-direction:column;align-items:center;gap:18px;width:100%">
@@ -507,20 +861,19 @@ function drawTimer(){
       <div class="row" style="gap:10px"><span class="sec small">Extra gewicht</span><div class="stepper"><button data-a="t-kg" data-v="-2.5" aria-label="Minder gewicht">−</button><span class="val" id="tKg">${fmt1(T.kg)} kg</span><button data-a="t-kg" data-v="2.5" aria-label="Meer gewicht">+</button></div></div>
       ${T.target ? `<div class="small sec">Doel ${T.target} reps · beste ${T.best || '–'}</div>` : ''}
     </div>`;
-    buttons = `<button class="btn big primary" data-a="t-savereps">Set bewaren</button>
-      <div class="grid2 mt8"><button class="btn ghost" style="height:60px" data-a="t-close">Sluiten</button><button class="btn ghost" style="height:60px" data-a="t-finish-ex">Klaar met oefening</button></div>`;
+    buttons = `<button class="btn big primary" data-a="t-savereps">Set bewaren</button>` + two('t-close','Sluiten','t-finish-ex','Klaar met oefening');
   }
   $('#layer').innerHTML = `<div class="overlay"><div class="in">
     <div class="between" style="align-items:center"><button class="iconbtn" data-a="t-close" aria-label="Sluiten">‹</button>
       <div style="text-align:center"><div style="font-weight:600">${esc(e.name)}</div><div class="small sec">${phaseLabel}</div></div><div style="width:44px"></div></div>
     <div class="mt8">${setbars}</div>
     <div class="ring-wrap">${main}
-      ${T.m !== 'reps' && T.best ? `<div class="small sec mt8"><span style="color:var(--gold)">●</span> PR ${fmt1(T.best)} s${done.length ? ' · vorige set ' + fmt1(done[done.length-1].hold) + ' s' : ''}</div>` : ''}
+      ${!T.stretch && T.m !== 'reps' && T.best && T.phase !== 'sdone' ? `<div class="small sec mt8"><span style="color:var(--gold)">●</span> PR ${fmt1(T.best)} s${done.length ? ' · vorige set ' + fmt1(done[done.length-1].hold) + ' s' : ''}</div>` : ''}
     </div>
     <div>${buttons}</div>
-    <div class="tiny sec" style="text-align:center;margin-top:12px">Stem ${D.settings.voice?'aan':'uit'} · rust ${mmss(D.settings.rest)} · aftellen ${D.settings.prep} s</div>
+    <div class="tiny sec" style="text-align:center;margin-top:12px">Stem ${D.settings.voice?'aan':'uit'} · ${T.stretch ? 'wissel van kant 5 s' : 'rust ' + mmss(D.settings.rest)} · aftellen ${D.settings.prep} s</div>
   </div></div>`;
-  if(T.phase === 'hold') setRing(0);
+  if(T.phase === 'hold' || T.phase === 'stretch') setRing(0);
 }
 function closeTimer(){
   clearInterval(tick); tick = null; T = null; keepAwake(false);
@@ -530,19 +883,20 @@ function closeTimer(){
 
 /* ============ Afronden ============ */
 function renderFinish(){
-  const dr = D.draft; const f = UI.fin;
+  const dr = D.draft; const f = UI.fin; const t = TYPES[dr.type];
   const min = Math.max(1, Math.round((Date.now() - dr.start)/60000));
+  const isStretch = dr.type === 'stretch';
   return `<div class="overlay"><div class="in" style="gap:12px">
     <div class="between" style="align-items:center"><h1>Training afronden</h1><button class="iconbtn" data-a="fin-close" aria-label="Terug">×</button></div>
-    <div class="small sec">${min} min · ${dr.exercises.length} ${dr.exercises.length===1?'oefening':'oefeningen'} · klopt alles?</div>
-    <div class="card"><div class="small sec" style="margin-bottom:8px">Soort training</div><div class="chips">
-      <button class="chip ${f.type==='kracht'?'on':''}" data-a="fin-type" data-v="kracht">Krachttraining</button>
-      <button class="chip ${f.type==='kort'?'on':''}" data-a="fin-type" data-v="kort">Korte sessie (skill of stretch)</button></div></div>
+    <div class="small sec">${min} min · ${dr.exercises.length} ${dr.exercises.length===1?(isStretch?'stretch':'oefening'):(isStretch?'stretches':'oefeningen')} · klopt alles?</div>
+    ${isStretch ? `<div class="card"><span class="tag stretch">${t.label}</span></div>` : `<div class="card"><div class="small sec" style="margin-bottom:8px">Soort training</div><div class="chips">
+      <button class="chip ${dr.type==='kracht'?'on':''}" data-a="fin-type" data-v="kracht">Krachttraining</button>
+      <button class="chip ${dr.type==='skill'?'on':''}" data-a="fin-type" data-v="skill">Skill-training</button></div></div>`}
     ${dr.exercises.length ? dr.exercises.map((e, ei) => { const info = exInfo(e.ex); return `<div class="card">
       <div class="between"><span style="font-weight:600">${esc(info.name)}</span><span class="tiny sec">${e.sets.length} ${e.sets.length===1?'set':'sets'}</span></div>
-      <div class="chips mt8">${e.sets.map((s, si) => `<span class="setchip">${info.m==='reps' ? s.reps + ' reps' + (s.kg ? ' +' + fmt1(s.kg) + ' kg' : '') : fmt1(s.hold) + ' s'}<button data-a="fin-delset" data-e="${ei}" data-s="${si}" aria-label="Set verwijderen">×</button></span>`).join('')}</div>
-      <div class="row mt8" style="gap:6px;flex-wrap:wrap"><span class="tiny sec" style="width:34px">RPE</span>${[6,7,8,9,10].map(r => `<button class="chip ${e.rpe===r?'on':''}" style="min-width:40px" data-a="fin-rpe" data-e="${ei}" data-v="${r}">${r}</button>`).join('')}</div>
-    </div>`; }).join('') : `<div class="empty small">Er zijn geen sets gelogd.</div>`}
+      <div class="chips mt8">${e.sets.map((s, si) => `<span class="setchip">${info.m==='reps' ? s.reps + ' reps' + (s.kg ? ' +' + fmt1(s.kg) + ' kg' : '') : (info.m === 'stretch' ? secsLabel(s.hold) + (s.sides === 2 ? ' per kant' : '') : fmt1(s.hold) + ' s')}<button data-a="fin-delset" data-e="${ei}" data-s="${si}" aria-label="Set verwijderen">×</button></span>`).join('')}</div>
+      ${isStretch ? '' : `<div class="row mt8" style="gap:6px;flex-wrap:wrap"><span class="tiny sec" style="width:34px">RPE</span>${[6,7,8,9,10].map(r => `<button class="chip ${e.rpe===r?'on':''}" style="min-width:40px" data-a="fin-rpe" data-e="${ei}" data-v="${r}">${r}</button>`).join('')}</div>`}
+    </div>`; }).join('') : `<div class="empty small">Er is nog niets gelogd.</div>`}
     <div class="card"><div style="font-weight:600;margin-bottom:8px">Klachten?</div>
       <div class="chips">${COMPLAINTS.map(([k,l]) => { const v = f.complaints[k] || 0; return `<button class="chip ${v===1?'warn':(v===2?'warn2':'')}" data-a="fin-comp" data-v="${k}">${l}${v===1?' · licht':(v===2?' · flink':'')}</button>`; }).join('')}
       <button class="chip ${!Object.values(f.complaints).some(Boolean)?'on':''}" data-a="fin-comp" data-v="none">Geen</button></div>
@@ -555,10 +909,8 @@ function renderFinish(){
   </div></div>`;
 }
 function openFinish(){
-  const d = D.draft; if(!d) return;
-  const stretchOnly = d.exercises.length && d.exercises.every(e => exInfo(e.ex).cat === 'stretch' || exInfo(e.ex).m === 'stretch');
-  const minutes = (Date.now() - d.start) / 60000;
-  UI.fin = {type: (stretchOnly || minutes < 20) ? 'kort' : 'kracht', complaints:{}, note:''};
+  if(!D.draft) return;
+  UI.fin = {complaints:{}, note:''};
   UI.overlay = 'finish'; renderLayer();
 }
 function saveSession(){
@@ -566,27 +918,34 @@ function saveSession(){
   const note = ($('#finNote') || {}).value || '';
   const exercises = d.exercises.filter(e => e.sets.length);
   if(!exercises.length){ toast('Er is nog niets gelogd om op te slaan.'); return; }
+  const before = earnedSteps();
   const prs = [];
   for(const e of exercises){
-    const m = exInfo(e.ex).m; const before = bestOf(e.ex);
+    const m = exInfo(e.ex).m; if(m === 'stretch') continue;
+    const prev = bestOf(e.ex);
     const now = Math.max(...e.sets.map(s => valOf(s, m)));
-    if(before > 0 && now > before) prs.push({ex:e.ex, value:now, before});
+    if(prev > 0 && now > prev) prs.push({ex:e.ex, value:now, before:prev});
   }
-  const session = {id:d.id, date:new Date(d.start).toISOString(), type:f.type, durationMin:Math.max(1, Math.round((Date.now() - d.start)/60000)),
+  const session = {id:d.id, date:new Date(d.start).toISOString(), type:d.type, durationMin:Math.max(1, Math.round((Date.now() - d.start)/60000)),
     exercises, complaints:Object.fromEntries(Object.entries(f.complaints).filter(([,v]) => v)), note:note.trim(), prs};
   D.sessions.push(session); D.sessions.sort((a,b) => a.date.localeCompare(b.date));
   D.draft = null; save();
-  UI.lastSaved = session; UI.overlay = 'saved'; render();
+  const after = earnedSteps();
+  const unlocked = [...after].filter(k => !before.has(k)).map(k => { const [pid, i] = k.split(':'); const p = PATHS.find(x => x.id === pid); const next = p.steps[Number(i) + 1]; return {path:p, step:p.steps[Number(i)][0], next: next ? next[0] : null}; });
+  const xpGain = XP.session + prs.length * XP.pr + unlocked.length * XP.step;
+  UI.lastSaved = {session, unlocked, xpGain}; UI.overlay = 'saved'; render();
 }
 function renderSaved(){
-  const s = UI.lastSaved;
+  const {session:s, unlocked, xpGain} = UI.lastSaved;
   const days = D.meta.lastBackup ? Math.floor((Date.now() - new Date(D.meta.lastBackup))/864e5) : null;
   return `<div class="overlay"><div class="in" style="gap:14px;justify-content:center">
     ${logoSvg(64)}
     <h1>Training opgeslagen</h1>
-    <p class="sec">${s.durationMin} min · ${s.exercises.reduce((a,e) => a + e.sets.length, 0)} sets</p>
+    <p class="sec">${TYPES[s.type].label} · ${s.durationMin} min · <span style="color:var(--gold-text)">+${xpGain} XP</span></p>
+    ${unlocked.map(u => `<div class="card gold"><div style="font-weight:700;font-size:17px">Stap behaald: ${esc(exInfo(u.step).name)}</div>
+      <div class="small mt4">${u.next ? 'Vrijgespeeld in ' + esc(u.path.name) + ': ' + esc(exInfo(u.next).name) : 'Je hebt het hele ' + esc(u.path.name) + '-pad voltooid.'} · +${XP.step} XP</div></div>`).join('')}
     ${s.prs.length ? `<div class="card gold">${s.prs.map(p => { const m = exInfo(p.ex).m; return `<div class="between"><span style="font-weight:600">Nieuw PR · ${esc(exInfo(p.ex).name)}</span><span>${fmtVal(p.value, m)}</span></div>`; }).join('')}</div>` : ''}
-    <div class="card"><div class="between" style="align-items:center"><span class="small">${days === null ? 'Je hebt nog geen back-up gemaakt.' : 'Laatste back-up ' + days + (days===1?' dag':' dagen') + ' geleden.'}</span></div>
+    <div class="card"><div class="small">${days === null ? 'Je hebt nog geen back-up gemaakt.' : 'Laatste back-up ' + days + (days===1?' dag':' dagen') + ' geleden.'}</div>
       <button class="btn primary block mt8" data-a="export">Back-up maken</button></div>
     <button class="btn ghost block" data-a="saved-close">Klaar</button>
   </div></div>`;
@@ -598,12 +957,16 @@ const isInstalled = () => (window.matchMedia && matchMedia('(display-mode: stand
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; if(UI.tab === 'profile') render(); });
 function renderProfile(){
   const st = D.settings;
-  const total = D.sessions.length;
+  const xp = xpTotal(), L = levelOf(xp);
+  const byType = t => D.sessions.filter(s => s.type === t).length;
   return `<h1>Profiel</h1>
+  <div class="card"><div class="between" style="align-items:center"><div class="row"><span class="xpchip" style="padding:0;background:none"><span class="lv" style="width:40px;height:40px;font-size:16px">${L.lv}</span></span><div><div style="font-weight:600">Level ${L.lv}</div><div class="small sec">${L.into} / ${L.need} XP naar level ${L.lv + 1}</div></div></div></div>
+    <div class="bar mt8"><i style="width:${Math.round(L.into / L.need * 100)}%;background:var(--gold)"></i></div>
+    <div class="tiny sec mt8">Stap behaald +${XP.step} · PR +${XP.pr} · training +${XP.session}</div></div>
   <div class="grid3">
-    <div class="card kpi" style="padding:12px"><div class="l">Trainingen</div><div class="v">${total}</div></div>
-    <div class="card kpi" style="padding:12px"><div class="l">Sets</div><div class="v">${D.sessions.reduce((a,s) => a + s.exercises.reduce((b,e) => b + e.sets.length, 0), 0)}</div></div>
-    <div class="card kpi" style="padding:12px"><div class="l">PR's</div><div class="v">${D.sessions.reduce((a,s) => a + (s.prs ? s.prs.length : 0), 0)}</div></div>
+    <div class="card kpi" style="padding:12px"><div class="l">Kracht</div><div class="v">${byType('kracht')}</div></div>
+    <div class="card kpi" style="padding:12px"><div class="l">Skill</div><div class="v">${byType('skill')}</div></div>
+    <div class="card kpi" style="padding:12px"><div class="l">Stretch</div><div class="v">${byType('stretch')}</div></div>
   </div>
   ${installPrompt ? `<button class="btn primary block" data-a="install">Kalos installeren op je telefoon</button>` : (isInstalled() ? '' : `<div class="card"><div style="font-weight:600">Kalos installeren</div>
     <ol class="small sec" style="margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px">
@@ -621,19 +984,20 @@ function renderProfile(){
     <button class="btn ghost block" data-a="demo">Demo-data laden</button>
     <button class="btn danger block" data-a="wipe">Alles wissen</button>
   </div>
-  <p class="tiny sec" style="text-align:center;margin-top:8px">Kalos · fase 1 · dataformaat v${SCHEMA}</p>`;
+  <p class="tiny sec" style="text-align:center;margin-top:8px">Kalos · fase 2 · ${Object.keys(EX).length} oefeningen · dataformaat v${SCHEMA}</p>`;
 }
 
 /* ============ Export / import / demo ============ */
 async function doExport(){
   const stamp = new Date().toISOString().slice(0,10);
   const name = `kalos-backup-${stamp}.json`;
+  const prevBackup = D.meta.lastBackup;
   D.meta.lastBackup = new Date().toISOString();
   const blob = new Blob([JSON.stringify(D, null, 2)], {type:'application/json'});
   const file = new File([blob], name, {type:'application/json'});
   let shared = false;
   if(navigator.canShare && navigator.canShare({files:[file]})){
-    try{ await navigator.share({files:[file], title:'Kalos back-up'}); shared = true; }catch(e){ if(e && e.name === 'AbortError'){ D.meta.lastBackup = store.load().meta.lastBackup; return; } }
+    try{ await navigator.share({files:[file], title:'Kalos back-up'}); shared = true; }catch(e){ if(e && e.name === 'AbortError'){ D.meta.lastBackup = prevBackup; return; } }
   }
   if(!shared){ const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
   save(); toast('Back-up gemaakt'); render();
@@ -659,31 +1023,32 @@ async function doImport(file){
 }
 function demoData(){
   const d = defaults(); d.meta.onboarded = true; d.meta.demo = true;
-  d.startLevels = {planche:{mastered:0,currentEx:'tuck-planche',best:3}, split:{mastered:1,currentEx:'pancake-lean',best:30}, hspu:{mastered:1,currentEx:'wall-handstand',best:25}, muscleup:{mastered:0,currentEx:'c2b-pullup',best:2}};
+  d.startLevels = {planche:{mastered:0,currentEx:'tuck-planche',best:3}, split:{mastered:0,currentEx:'horse-stance',best:30}, hspu:{mastered:1,currentEx:'wall-handstand',best:25}, muscleup:{mastered:0,currentEx:'c2b-pullup',best:2}};
   const now = Date.now(); let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
   for(let w = 8; w >= 0; w--){
     const base = now - w * 7 * 864e5;
     const prog = (8 - w) / 8;
     for(const off of [6, 3]){
       const t = base - off * 864e5; if(t > now) continue;
-      const holds = [0,1,2,3,4].map(i => Math.round((3 + prog*4.5 - i*0.4 + rnd()*0.8)*10)/10);
+      const holds = [0,1,2,3,4].map(i => Math.round((3 + prog*13 - i*0.6 + rnd()*0.8)*10)/10);
       d.sessions.push({id:'demo' + w + off, date:new Date(t).toISOString(), type:'kracht', durationMin:50 + Math.round(rnd()*15),
         exercises:[
           {ex:'tuck-planche', sets:holds.map(h => ({hold:h, source:'timer'})), rpe:9},
           {ex:'pppu', sets:[0,1,2].map(i => ({reps:Math.round(7 + prog*4 - i), kg:0})), rpe:8},
-          {ex:'pullup', sets:[0,1,2,3].map(i => ({reps:Math.round(6 + prog*3 - i*0.7), kg:0})), rpe:7}],
+          {ex:'pullup', sets:[0,1,2,3].map(i => ({reps:Math.round(6 + prog*5 - i*0.7), kg:0})), rpe:7}],
         complaints: (w === 3 && off === 3) ? {pols:1} : {}, note:'', prs:[]});
     }
-    for(const off of [5, 1, 0]){
-      const t = base - off * 864e5; if(t > now || rnd() < 0.25) continue;
-      d.sessions.push({id:'demok' + w + off, date:new Date(t).toISOString(), type:'kort', durationMin:10,
-        exercises:[{ex:'pancake-lean', sets:[{hold:Math.round(30 + prog*25)}], rpe:null},{ex:'horse-stance', sets:[{hold:Math.round(40 + prog*20)}], rpe:null}], complaints:{}, note:'', prs:[]});
+    for(const off of [5, 1]){
+      const t = base - off * 864e5; if(t > now || rnd() < 0.2) continue;
+      d.sessions.push({id:'demos' + w + off, date:new Date(t).toISOString(), type:'stretch', durationMin:10,
+        exercises:[{ex:'frog-stretch', sets:[{hold:60, sides:1}], rpe:null},{ex:'pancake-lean', sets:[{hold:Math.round(30 + prog*30), sides:1}], rpe:null},{ex:'hip-flexor', sets:[{hold:45, sides:2}], rpe:null}], complaints:{}, note:'', prs:[]});
     }
+    if(rnd() > 0.4){ const t = base - 2 * 864e5; if(t <= now) d.sessions.push({id:'demok' + w, date:new Date(t).toISOString(), type:'skill', durationMin:12,
+        exercises:[{ex:'horse-stance', sets:[{hold:Math.round(35 + prog*30)}], rpe:7},{ex:'wall-handstand', sets:[{hold:Math.round(25 + prog*30)}], rpe:8}], complaints:{}, note:'', prs:[]}); }
   }
   d.sessions.sort((a,b) => a.date.localeCompare(b.date));
-  // PR's achteraf bepalen
   const seen = {};
-  for(const s of d.sessions){ s.prs = []; for(const e of s.exercises){ const m = EX[e.ex].m; const v = Math.max(...e.sets.map(x => valOf(x, m))); if(v > (seen[e.ex] || 0)){ if(seen[e.ex]) s.prs.push({ex:e.ex, value:v, before:seen[e.ex]}); seen[e.ex] = v; } } }
+  for(const s of d.sessions){ s.prs = []; for(const e of s.exercises){ const m = EX[e.ex].m; if(m === 'stretch') continue; const v = Math.max(...e.sets.map(x => valOf(x, m))); if(v > (seen[e.ex] || 0)){ if(seen[e.ex]) s.prs.push({ex:e.ex, value:v, before:seen[e.ex]}); seen[e.ex] = v; } } }
   return d;
 }
 
@@ -695,33 +1060,40 @@ document.addEventListener('click', async ev => {
   const a = el.dataset.a, v = el.dataset.v;
   switch(a){
     case 'tab': UI.tab = v; UI.sheet = null; render(); window.scrollTo(0,0); break;
+    case 'path': UI.path = v; render(); break;
+    case 'filter': UI.filter = v; $('#exList').innerHTML = exListHtml(); document.querySelectorAll('[data-a=filter]').forEach(b => b.classList.toggle('on', b.dataset.v === v)); break;
+    case 'start-type': newDraft(v); UI.tab = 'ex'; UI.filter = v === 'stretch' ? 'stretch' : (v === 'skill' ? 'skill' : 'alle'); UI.q = ''; render(); window.scrollTo(0,0); break;
     case 'ob-next': UI.ob.step++; render(); window.scrollTo(0,0); break;
     case 'ob-back': UI.ob.step = Math.max(0, UI.ob.step - 1); render(); break;
     case 'ob-level': setStartLevel(el.dataset.p, Number(v)); save(); render(); break;
-    case 'ob-best': { const L = D.startLevels[el.dataset.p] || (setStartLevel(el.dataset.p, -1), D.startLevels[el.dataset.p]); const m = L.currentEx ? exInfo(L.currentEx).m : 'hold'; const step = m === 'reps' ? 1 : (m === 'stretch' ? 5 : 1); L.best = Math.max(0, (L.best || 0) + Number(v) * step); save(); render(); break; }
+    case 'ob-best': { const L = D.startLevels[el.dataset.p] || (setStartLevel(el.dataset.p, -1), D.startLevels[el.dataset.p]); const m = L.currentEx ? exInfo(L.currentEx).m : 'hold'; const step = m === 'stretch' ? 5 : 1; L.best = Math.max(0, (L.best || 0) + Number(v) * step); save(); render(); break; }
     case 'ob-finish': D.meta.onboarded = true; save(); UI.tab = 'today'; render(); break;
     case 'redo-onboarding': D.meta.onboarded = false; UI.ob.step = 1; render(); window.scrollTo(0,0); break;
-    case 'set': { const k = el.dataset.k; const lim = {rest:[15,300], prep:[0,15], shortPerWeek:[0,7]}[k]; D.settings[k] = Math.min(lim[1], Math.max(lim[0], D.settings[k] + Number(v))); save(); render(); break; }
+    case 'set': { const k = el.dataset.k; const lim = {rest:[15,300], prep:[0,15], shortPerWeek:[0,14]}[k]; D.settings[k] = Math.min(lim[1], Math.max(lim[0], D.settings[k] + Number(v))); save(); render(); break; }
     case 'toggle': ev.preventDefault(); D.settings[el.dataset.k] = !D.settings[el.dataset.k]; save(); if(el.dataset.k === 'voice' && D.settings.voice) say('drie, twee, één'); render(); break;
     case 'open-ex': UI.sheet = v; renderLayer(); break;
     case 'close-sheet': UI.sheet = null; renderLayer(); break;
-    case 'start': beep(1, 1); openTimer(v); break;
+    case 'start': beep(1, 1); await startExercise(v); break;
     case 'finish': openFinish(); break;
-    case 't-skip': startPhase('hold'); break;
+    case 't-skip': startPhase(T.stretch ? 'stretch' : 'hold'); break;
     case 't-stop': { const h = Math.round(elapsed()*10)/10; if(h < 0.5){ toast('Te kort voor een set'); startPhase('prep'); break; }
       addSet(T.exId, {hold:h, source:'timer'}); if(h > T.best){ T.best = h; }
       T.setNo++; say(fmt1(h).replace(',', ' komma ') + ' seconden'); startPhase('rest'); break; }
-    case 't-discard': startPhase('prep'); break;
-    case 't-restart': startPhase('prep'); break;
+    case 't-discard': case 't-restart': startPhase('prep'); break;
     case 't-skiprest': if(T.m === 'reps') startPhase('reps'); else startPhase('prep'); break;
     case 't-addrest': T.restTotal += 15; break;
+    case 't-add15': T.dur += 15; break;
+    case 't-skipswitch': startPhase('stretch'); break;
+    case 't-stretch-stop': if(T.phase === 'stretch') T.done += Math.min(T.dur, elapsed()); finishStretch(); break;
+    case 't-again': { const id = T.exId; clearInterval(tick); T = null; openTimer(id); break; }
+    case 't-next-stretch': closeTimer(); UI.tab = 'ex'; render(); window.scrollTo(0,0); break;
     case 't-reps': T.reps = Math.max(0, T.reps + Number(v)); setText('#tReps', T.reps); break;
     case 't-kg': T.kg = Math.max(0, Math.round((T.kg + Number(v))*10)/10); setText('#tKg', fmt1(T.kg) + ' kg'); break;
     case 't-savereps': if(T.reps <= 0){ toast('Vul eerst het aantal herhalingen in'); break; }
       addSet(T.exId, {reps:T.reps, kg:T.kg, source:'manual'}); if(T.reps > T.best) T.best = T.reps; T.setNo++; startPhase('rest'); break;
     case 't-finish-ex': case 't-close': closeTimer(); UI.tab = 'today'; render(); break;
     case 'fin-close': UI.overlay = null; render(); break;
-    case 'fin-type': UI.fin.type = v; UI.fin.note = ($('#finNote')||{}).value || ''; renderLayer(); break;
+    case 'fin-type': D.draft.type = v; save(); UI.fin.note = ($('#finNote')||{}).value || ''; renderLayer(); break;
     case 'fin-rpe': { const e = D.draft.exercises[Number(el.dataset.e)]; e.rpe = e.rpe === Number(v) ? null : Number(v); save(); UI.fin.note = ($('#finNote')||{}).value || ''; renderLayer(); break; }
     case 'fin-delset': { const e = D.draft.exercises[Number(el.dataset.e)]; e.sets.splice(Number(el.dataset.s), 1); if(!e.sets.length) D.draft.exercises.splice(Number(el.dataset.e), 1); save(); UI.fin.note = ($('#finNote')||{}).value || ''; renderLayer(); break; }
     case 'fin-comp': { UI.fin.note = ($('#finNote')||{}).value || ''; if(v === 'none') UI.fin.complaints = {}; else UI.fin.complaints[v] = ((UI.fin.complaints[v] || 0) + 1) % 3; renderLayer(); break; }
@@ -738,10 +1110,13 @@ document.addEventListener('click', async ev => {
     case 'install': if(installPrompt){ installPrompt.prompt(); await installPrompt.userChoice.catch(()=>{}); installPrompt = null; render(); } break;
   }
 });
+document.addEventListener('input', ev => {
+  if(ev.target.id === 'exSearch'){ UI.q = ev.target.value; const L = $('#exList'); if(L) L.innerHTML = exListHtml(); }
+});
 $('#importFile').addEventListener('change', e => { const f = e.target.files[0]; if(f) doImport(f); e.target.value = ''; });
-window.addEventListener('beforeunload', () => { if(T) save(); });
 
 /* ============ Start ============ */
+save(); // schrijft gemigreerde data direct terug
 render();
 if('serviceWorker' in navigator && location.protocol !== 'file:'){
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));

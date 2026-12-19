@@ -25,4 +25,6 @@ Je trainingsdata staat alleen op je telefoon (in de browseropslag), niet in deze
 
 ## Status
 
-Fase 1 van 6: instellen, hold- en rust-timer met stem, reps loggen, training afronden, export en import.
+Fase 2 van 6: bibliotheek met 127 oefeningen en stretches per lichaamsdeel, drie soorten training (kracht, skill, stretch), stretch-timer met wissel van kant, skill tree met vrijspelen in 3 trainingen, schetsen per stap en XP.
+
+Fase 1: instellen, hold- en rust-timer met stem, reps loggen, training afronden, export en import.
