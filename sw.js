@@ -1,5 +1,5 @@
 // Kalos service worker: app werkt offline, en haalt online altijd de nieuwste versie.
-const CACHE = 'kalos-v6';
+const CACHE = 'kalos-v7';
 const FILES = ['./', './index.html', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 
 self.addEventListener('install', e => {
