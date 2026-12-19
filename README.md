@@ -25,7 +25,9 @@ Je trainingsdata staat alleen op je telefoon (in de browseropslag), niet in deze
 
 ## Status
 
-Fase 4 van 6: logboek met heatmap, grafieken per oefening, stretchminuten en trainingslijst (achteraf aanpassen of verwijderen), favorieten, vermijdlijst en eigen oefeningen.
+Fase 5 van 6: coach op Vandaag (soort training en inhoud op basis van je week, klachten en prioriteit; aanpasbaar; checklist tijdens de training), levels en 15 badges.
+
+Fase 4: logboek met heatmap, grafieken per oefening, stretchminuten en trainingslijst (achteraf aanpassen of verwijderen), favorieten, vermijdlijst en eigen oefeningen.
 
 Fase 3: routines die vanzelf doorlopen (warming-up, cooldown, per spiergroep, split, skill-routines), zelf routines samenstellen, en schetsen bij alle stretches.
 

@@ -592,6 +592,7 @@ function renderLayer(){
   else if(UI.overlay === 'saved') L.innerHTML = renderSaved();
   else if(UI.overlay === 'builder') L.innerHTML = renderBuilder();
   else if(UI.overlay === 'custom') L.innerHTML = renderCustomForm();
+  else if(UI.overlay === 'swap') L.innerHTML = renderSwap();
   else if(UI.overlay === 'session') L.innerHTML = renderSession();
   else if(UI.sheet) L.innerHTML = renderSheet();
   else if(!T && !R) L.innerHTML = '';
@@ -676,16 +677,16 @@ function renderToday(){
     const sets = dr.exercises.reduce((a,e) => a + e.sets.length, 0);
     const min = Math.max(1, Math.round((Date.now() - dr.start)/60000));
     main = `<div class="card accent" style="border-color:${t.color}"><div class="between"><span class="small" style="color:${t.color}">${t.label} bezig</span><span class="small sec">${min} min · ${sets} ${sets===1?'set':'sets'}</span></div>
-      <p class="mt4" style="font-size:15px">${dr.exercises.length ? dr.exercises.map(e => esc(exInfo(e.ex).name)).join(', ') : 'Nog niets gelogd.'}</p>
+      ${dr.plan && dr.plan.length ? planChecklistHtml(dr) : `<p class="mt4" style="font-size:15px">${dr.exercises.length ? dr.exercises.map(e => esc(exInfo(e.ex).name)).join(', ') : 'Nog niets gelogd.'}</p>`}
       <div class="row mt8"><button class="btn ghost" style="flex:1" data-a="tab" data-v="ex">${dr.type === 'stretch' ? 'Stretch kiezen' : 'Oefening kiezen'}</button><button class="btn primary" style="flex:1" data-a="finish">Afronden</button></div>
       ${dr.type !== 'stretch' && !dr.exercises.length ? `<button class="btn ghost block mt8" data-a="routine-start" data-v="r-warmup">Eerst warming-up (${Math.round(routineSeconds(routineById('r-warmup'))/60)} min)</button>` : ''}
       ${dr.type === 'stretch' ? `<button class="btn ghost block mt8" data-a="tab" data-v="routines">Routine kiezen</button>` : ''}</div>`;
   } else {
-    main = `<h2 class="mt4">Wat ga je doen?</h2>
+    main = coachCardHtml() + (UI.showTypes ? `<h2 class="mt4">Zelf kiezen</h2>
       ${Object.entries(TYPES).map(([k,t]) => `<button class="typebtn" data-a="start-type" data-v="${k}">
         <span class="ic" style="background:${t.soft};color:${t.ink}">${t.letter}</span>
         <span style="flex:1"><span style="display:block;font-weight:600">${t.label}</span><span class="small sec">${t.desc}</span></span>
-        <span class="sec" style="font-size:20px">›</span></button>`).join('')}`;
+        <span class="sec" style="font-size:20px">›</span></button>`).join('')}` : '');
   }
   return `
   <div class="between" style="align-items:center"><div><h1>Vandaag</h1><div class="small sec">${DAYS[now.getDay()]} ${now.getDate()} ${MONTHS[now.getMonth()]}</div></div>
@@ -859,6 +860,8 @@ function openTimer(exId){
   T = {exId, m:e.m, stretch:isStretch, target: pi ? pi.target : (isStretch ? e.secs : null), perSide:isStretch && e.perSide, side:1, phase:null, t0:0, value:0,
        setNo:(lastE ? lastE.sets.length : 0) + 1, reached:false, spoken:{}, restTotal:D.settings.rest, reps:lastReps || 8, kg:0, best:bestOf(exId), dur:0, done:0};
   if(isStretch) T.dur = T.target || 30;
+  const pl = D.draft.plan && D.draft.plan.find(x => x.ex === exId);
+  if(pl && e.m === 'reps'){ T.reps = pl.aim; T.kg = pl.kg || 0; }
   UI.sheet = null;
   keepAwake(true);
   if(e.m === 'reps') startPhase('reps'); else startPhase('prep');
@@ -1148,6 +1151,7 @@ function rAdvance(natural){
 }
 function rFinish(){
   clearInterval(rtick); R.phase = 'done'; R.running = false;
+  if(D.draft){ D.draft.routinesDone = (D.draft.routinesDone || 0) + 1; save(); }
   buzz([300,100,300]); beep(1320, 300); say('klaar');
   drawRoutine();
 }
@@ -1433,6 +1437,172 @@ function renderSession(){
 }
 function sessNoteSave(){ const s = D.sessions.find(x => x.id === UI.sessId); const n = $('#sessNote'); if(s && n){ s.note = n.value.trim(); } }
 
+/* ============ Coach ============ */
+const COMPLAINT_LOAD = {
+  pols:['pppu','tuck-negatives','tuck-planche-pushup','wrist-pushups','one-arm-pushup','diamond-pushup'],
+  elleboog:['dip','ring-dip','straight-bar-dip','korean-dip','archer-pushup','archer-pullup'],
+  schouder:['neg-wall-hspu','wall-hspu','free-hspu','dip','ring-dip','korean-dip','skin-the-cat','german-hang']
+};
+function dayDiff(iso){ const a = new Date(); a.setHours(0,0,0,0); const b = new Date(iso); b.setHours(0,0,0,0); return Math.round((a - b) / 864e5); }
+function recentComplaints(){
+  let level = 0; const parts = new Set();
+  for(const s of D.sessions){
+    const age = dayDiff(s.date);
+    for(const [k, v] of Object.entries(s.complaints || {})){
+      if(v === 2 && age <= 7){ level = 2; parts.add(k); }
+      else if(v >= 1 && age <= 3){ level = Math.max(level, 1); parts.add(k); }
+    }
+  }
+  return {level, parts:[...parts]};
+}
+function daysSinceType(t){ let best = null; for(const s of D.sessions) if(s.type === t){ const d = dayDiff(s.date); if(best === null || d < best) best = d; } return best; }
+function lastDoneDays(ids){ let best = null; for(const s of D.sessions) if(s.exercises.some(e => ids.includes(e.ex))){ const d = dayDiff(s.date); if(best === null || d < best) best = d; } return best; }
+function partNames(parts){ return parts.map(p => (COMPLAINTS.find(c => c[0] === p) || [p, p])[1].toLowerCase()).join(' en '); }
+function blockedByComplaints(c){ const out = new Set(); for(const p of c.parts) for(const id of (COMPLAINT_LOAD[p] || [])) out.add(id); return out; }
+function lastRpeFor(id){ for(let i = D.sessions.length - 1; i >= 0; i--){ const e = D.sessions[i].exercises.find(x => x.ex === id); if(e) return {rpe:e.rpe, best:sessionBest(D.sessions[i], id)}; } return null; }
+function planItem(id, sets, target, note){
+  const e = exInfo(id); const best = bestOf(id);
+  let aim;
+  if(e.m === 'reps') aim = best ? Math.min(target || best, best) : Math.max(3, Math.round((target || 8) / 2));
+  else aim = best ? Math.min(target || best + 2, Math.round(best + 1)) : Math.max(5, Math.round((target || 20) / 2));
+  const it = {ex:id, sets, aim, unit:UNIT(e.m), note:note || '', kg:0};
+  const last = lastRpeFor(id);
+  if(e.m === 'reps' && last && last.rpe && last.rpe <= 7 && target && last.best >= target){ it.kg = 2.5; it.note = 'Vorige keer ruim gehaald bij RPE ' + last.rpe + ': probeer +2,5 kg vest.'; }
+  return it;
+}
+function pathFocus(pid, c, blocked){
+  const p = PATHS.find(x => x.id === pid); const st = pathState(p);
+  let idx = st.findIndex(r => r.status === 'current' || r.status === 'redo'); if(idx < 0) idx = p.steps.length - 1;
+  let note = st[idx].status === 'redo' ? 'Opnieuw bewijzen: één keer het doel halen is genoeg.' : '';
+  const r = st[idx];
+  if(r.status === 'current' && r.best >= r.target && r.hits < REQUIRED_HITS) note = 'Doel al gehaald: nog ' + (REQUIRED_HITS - r.hits) + '× bevestigen voor de volgende stap.';
+  if(c.level === 1 && c.parts.length && idx > 0){ idx--; note = 'Lichter vanwege je ' + partNames(c.parts) + ': een stap terug.'; }
+  let id = p.steps[idx][0];
+  if(blocked.has(id) || isAvoid(id)){ const alt = p.steps.slice(0, idx).map(s => s[0]).reverse().find(x => !blocked.has(x) && !isAvoid(x)); if(!alt) return null; id = alt; note = 'Lichtere stap, die belast je klacht minder.'; }
+  const target = p.steps.find(s => s[0] === id)[1];
+  return planItem(id, exInfo(id).m === 'reps' ? 4 : (pid === 'planche' ? 5 : 3), target, note);
+}
+function krachtPlan(c, why){
+  const blocked = blockedByComplaints(c);
+  const items = [];
+  const pl = pathFocus('planche', c, blocked); if(pl) items.push(pl);
+  const hspuLast = lastDoneDays(PATHS[2].steps.map(s => s[0]));
+  const muLast = lastDoneDays(PATHS[3].steps.map(s => s[0]));
+  const second = (muLast === null || (hspuLast !== null && hspuLast < muLast)) ? 'muscleup' : 'hspu';
+  const sec = pathFocus(second, c, blocked); if(sec) items.push(sec);
+  const supPool = PATHS[0].support.concat(PATHS.find(p => p.id === second).support, ['pullup','hollow-body','lsit']);
+  const used = new Set(items.map(i => i.ex));
+  const sup = [...new Set(supPool)].filter(id => !used.has(id) && !blocked.has(id) && !isAvoid(id) && exInfo(id).kind !== 'stretch').sort((a, b) => isFav(b) - isFav(a));
+  for(const id of sup.slice(0, 3)){ const pi = pathOf(id); items.push(planItem(id, 3, pi ? pi.target : (exInfo(id).m === 'reps' ? 10 : 30))); }
+  if(c.level === 1) why.push('Je logde de afgelopen dagen ' + partNames(c.parts) + 'klachten: lichtere varianten en geen oefeningen die die plek zwaar belasten.');
+  return {type:'kracht', title:'Kracht · planche-focus', minutes:60, warmup:'r-warmup', cooldown:'r-cooldown', items, why, warn:c.level === 1};
+}
+function kortPlan(c, why, week){
+  const st = week.filter(s => s.type === 'stretch').length, sk = week.filter(s => s.type === 'skill').length;
+  const pols = c.parts.includes('pols') || c.parts.includes('schouder');
+  if(st <= sk || pols){ return {type:'stretch', routineId:'r-split', title:'Split 10 minuten', why:why.concat(pols && st > sk ? ['Skill-holds belasten je ' + partNames(c.parts) + ', dus vandaag stretchen.'] : ['Split heeft voorrang bij de korte sessies.']), warn:c.level === 1}; }
+  return {type:'skill', routineId:'r-planche', title:'Planche-basis', why:why.concat(['Planche is je hoofddoel: korte, frisse holds.']), warn:false};
+}
+function coachPlan(){
+  const c = recentComplaints();
+  const ws = weekStart(); const week = D.sessions.filter(s => new Date(s.date) >= ws);
+  const kw = week.filter(s => s.type === 'kracht').length;
+  const kort = week.filter(s => s.type !== 'kracht').length;
+  const target = D.settings.shortPerWeek;
+  const dk = daysSinceType('kracht');
+  const doneToday = week.some(s => dayDiff(s.date) === 0);
+  if(c.level === 2) return {type:'stretch', routineId:'r-full', title:'Rustige stretchdag', warn:true,
+    why:['Je logde flinke ' + partNames(c.parts) + 'klachten. Een week geen zware belasting op die plek.', 'Rustig stretchen houdt je soepel zonder te belasten. Voelt het niet goed? Neem rust.']};
+  if(doneToday) return {type:'stretch', routineId:kw && dk === 0 ? 'r-cooldown' : 'r-split', title:'Je hebt vandaag al getraind', why:['Goed bezig. Wil je nog iets doen, dan past een rustige stretch het best.'], optional:true};
+  if(kw < 2 && (dk === null || dk >= 2)) return krachtPlan(c, [dk === null ? 'Nog geen krachttraining gelogd: tijd voor de eerste.' : 'Je laatste krachttraining was ' + dk + ' dagen geleden, en deze week ' + (kw === 1 ? 'staat er 1' : 'staan er ' + kw) + ' van de 1–2.']);
+  if(dk !== null && dk <= 1) return kortPlan(c, ['Gisteren kracht gedaan: vandaag een korte sessie, zodat je herstelt.'], week);
+  if(kort < target) return kortPlan(c, ['Nog ' + (target - kort) + ' korte ' + (target - kort === 1 ? 'sessie' : 'sessies') + ' te gaan deze week.'], week);
+  if(kw < 2) return krachtPlan(c, ['Je korte sessies zijn binnen; er past nog een krachttraining deze week.']);
+  return {type:'stretch', routineId:'r-split', title:'Vrije dag', why:['Je weekdoelen zijn gehaald. Zin om toch iets te doen? Een korte split-routine.'], optional:true};
+}
+function coachCardHtml(){
+  if(!UI.plan || UI.planDay !== new Date().toDateString()){ UI.plan = coachPlan(); UI.planDay = new Date().toDateString(); }
+  const p = UI.plan; const t = TYPES[p.type];
+  const r = p.routineId ? routineById(p.routineId) : null;
+  const mins = r ? Math.max(1, Math.round(routineSeconds(r) / 60)) : p.minutes;
+  return `<div class="card" style="border:1px solid ${p.warn ? 'var(--warn)' : t.color}">
+    <div class="between"><span class="small" style="color:${p.warn ? 'var(--warn-text)' : t.color};font-weight:600">Coach stelt voor</span><span class="small sec">± ${mins} min</span></div>
+    <div style="font-size:19px;font-weight:600;margin-top:4px">${esc(p.title)}</div>
+    <div class="tag ${p.type}" style="display:inline-block;margin-top:6px">${t.label}</div>
+    <div class="small sec mt8" style="display:flex;flex-direction:column;gap:4px">${p.why.map(w => `<span>${esc(w)}</span>`).join('')}</div>
+    ${p.items ? `<div class="list mt8">
+      <div class="li" style="padding:8px 0"><span style="flex:1;font-size:14px">Warming-up pols en schouders</span><span class="tiny sec">${Math.round(routineSeconds(routineById('r-warmup'))/60)} min</span></div>
+      ${p.items.map((it, i) => { const e = exInfo(it.ex); return `<div class="li" style="padding:8px 0;gap:8px">
+        <div style="flex:1;min-width:0"><div style="font-size:14px;${i === 0 ? 'color:var(--accent-text)' : ''}">${esc(e.name)}</div>${it.note ? `<div class="tiny" style="color:${it.kg ? 'var(--gold-text)' : 'var(--sec)'}">${esc(it.note)}</div>` : ''}</div>
+        <span class="tiny sec" style="white-space:nowrap">${it.sets} × ${it.aim} ${it.unit}${it.kg ? ' +' + fmt1(it.kg) + ' kg' : ''}</span>
+        <button class="iconbtn" style="width:32px;height:32px;font-size:14px" data-a="plan-swap" data-v="${i}" aria-label="Wisselen">⇄</button>
+        <button class="iconbtn" style="width:32px;height:32px;font-size:14px" data-a="plan-del" data-v="${i}" aria-label="Weghalen">×</button></div>`; }).join('')}
+      <div class="li" style="padding:8px 0"><span style="flex:1;font-size:14px">Cooldown met split-stretches</span><span class="tiny sec">${Math.round(routineSeconds(routineById('r-cooldown'))/60)} min</span></div>
+    </div>` : (r ? `<div class="small mt8">${r.items.length} ${r.kind === 'stretch' ? 'stretches' : 'oefeningen'}: ${esc(r.items.slice(0, 4).map(it => exInfo(it.ex).name).join(', '))}${r.items.length > 4 ? '…' : ''}</div>` : '')}
+    <button class="btn primary block mt8" data-a="plan-start">${p.items ? 'Start training' : 'Start routine'}</button>
+    <button class="btn ghost block mt8" style="height:44px" data-a="plan-other">${UI.showTypes ? 'Verberg andere keuzes' : 'Zelf iets anders kiezen'}</button>
+  </div>`;
+}
+async function startPlan(){
+  const p = UI.plan;
+  if(p.routineId){ await startRoutine(p.routineId); return; }
+  newDraft(p.type); D.draft.plan = p.items.map(it => Object.assign({}, it)); save();
+  render();
+}
+function planChecklistHtml(dr){
+  if(!dr.plan || !dr.plan.length) return '';
+  return `<div class="list mt8">${dr.plan.map(it => { const e = exInfo(it.ex); const done = (dr.exercises.find(x => x.ex === it.ex) || {sets:[]}).sets.length; const ok = done >= it.sets;
+    return `<button class="li" style="padding:8px 0;gap:8px" data-a="start" data-v="${esc(it.ex)}"><span class="dot ${ok ? 'done' : (done ? 'cur' : '')}" style="width:28px;height:28px;font-size:12px">${ok ? '✓' : done}</span><span style="flex:1;min-width:0;font-size:14px">${esc(e.name)}</span><span class="tiny sec" style="white-space:nowrap">${done}/${it.sets} · ${it.aim} ${it.unit}${it.kg ? ' +' + fmt1(it.kg) + ' kg' : ''}</span></button>`; }).join('')}</div>`;
+}
+function renderSwap(){
+  const it = UI.plan.items[UI.swapIdx]; const e = exInfo(it.ex);
+  const blocked = blockedByComplaints(recentComplaints());
+  const inPlan = new Set(UI.plan.items.map(i => i.ex));
+  const cands = allEx().filter(x => !inPlan.has(x.id) && x.kind !== 'stretch' && x.body === e.body && !isAvoid(x.id) && !blocked.has(x.id)).sort((a, b) => isFav(b.id) - isFav(a.id) || a.lvl - b.lvl);
+  return `<div class="overlay"><div class="in" style="gap:12px">
+    <div class="between" style="align-items:center"><h1>Wisselen</h1><button class="iconbtn" data-a="swap-close" aria-label="Terug">×</button></div>
+    <div class="small sec">In plaats van ${esc(e.name)}, uit ${esc(e.body.toLowerCase())}:</div>
+    <div class="card" style="padding:2px 16px"><div class="list">${cands.length ? cands.map(x => `<button class="li" data-a="swap-pick" data-v="${esc(x.id)}"><div style="flex:1;min-width:0"><div>${isFav(x.id) ? '<span style="color:var(--gold)">★</span> ' : ''}${esc(x.name)}</div><div class="tiny sec">${KIND_LABEL[x.kind]} · ${LVL[x.lvl] || ''}</div></div><span class="tag">kies</span></button>`).join('') : '<div class="empty small">Geen andere oefeningen voor dit lichaamsdeel.</div>'}</div></div>
+  </div></div>`;
+}
+
+/* ============ Badges ============ */
+function weeksShortStreak(){
+  let streak = 0; const ws = weekStart();
+  for(let w = 1; w < 60; w++){
+    const a = new Date(ws); a.setDate(a.getDate() - 7 * w); const b = new Date(a); b.setDate(b.getDate() + 7);
+    const n = D.sessions.filter(s => { const d = new Date(s.date); return d >= a && d < b && s.type !== 'kracht'; }).length;
+    if(n >= Math.max(1, D.settings.shortPerWeek)) streak++; else break;
+  }
+  return streak;
+}
+function badgeList(){
+  const steps = earnedSteps();
+  const prs = D.sessions.reduce((a, s) => a + (s.prs ? s.prs.length : 0), 0);
+  const n = D.sessions.length;
+  const doneAll = pid => { const st = pathState(PATHS.find(p => p.id === pid)); return st.every(r => r.status === 'done' || r.status === 'redo'); };
+  const firstStep = pid => [...steps].some(k => k.startsWith(pid + ':'));
+  const list = [];
+  for(const p of PATHS) list.push({id:'first-' + p.id, name:'Eerste stap: ' + p.name, got:firstStep(p.id)});
+  list.push({id:'streak5', name:'5 weken korte sessies op rij', got:weeksShortStreak() >= 5});
+  list.push({id:'pr10', name:"10 PR's", got:prs >= 10});
+  list.push({id:'s25', name:'25 trainingen', got:n >= 25});
+  list.push({id:'s50', name:'50 trainingen', got:n >= 50});
+  list.push({id:'s100', name:'100 trainingen', got:n >= 100});
+  list.push({id:'routine', name:'Eerste routine helemaal af', got:D.sessions.some(s => s.routinesDone)});
+  list.push({id:'mu', name:'Eerste muscle-up', got:D.sessions.some(s => s.exercises.some(e => e.ex === 'strict-mu' && e.sets.some(x => (x.reps || 0) >= 1)))});
+  for(const p of PATHS) list.push({id:'done-' + p.id, name:p.name + '-pad voltooid', got:doneAll(p.id)});
+  return list;
+}
+function badgesHtml(){
+  const list = badgeList(); const got = list.filter(b => b.got).length;
+  const star = (on) => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="${on ? '#F5D58C' : '#5A6068'}" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1-4.4-4.3 6.1-.8z"/></svg>`;
+  return `<h2 class="mt8">Badges <span class="small sec" style="font-weight:400">· ${got} van ${list.length}</span></h2>
+  <div class="grid3">${list.sort((a, b) => b.got - a.got).map(b => `<div class="card" style="padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center">
+    <div style="width:44px;height:44px;border-radius:50%;background:${b.got ? 'var(--gold-soft)' : 'var(--deep)'};border:2px solid ${b.got ? 'var(--gold)' : 'var(--line)'};display:flex;align-items:center;justify-content:center">${star(b.got)}</div>
+    <span class="tiny" style="line-height:1.3;color:${b.got ? 'var(--text)' : '#8A9098'}">${esc(b.name)}</span></div>`).join('')}</div>`;
+}
+
 /* ============ Afronden ============ */
 function renderFinish(){
   const dr = D.draft; const f = UI.fin; const t = TYPES[dr.type];
@@ -1471,6 +1641,7 @@ function saveSession(){
   const exercises = d.exercises.filter(e => e.sets.length);
   if(!exercises.length){ toast('Er is nog niets gelogd om op te slaan.'); return; }
   const before = earnedSteps();
+  const badgesBefore = new Set(badgeList().filter(b => b.got).map(b => b.id));
   const prs = [];
   for(const e of exercises){
     const m = exInfo(e.ex).m; if(m === 'stretch') continue;
@@ -1479,16 +1650,18 @@ function saveSession(){
     if(prev > 0 && now > prev) prs.push({ex:e.ex, value:now, before:prev});
   }
   const session = {id:d.id, date:new Date(d.start).toISOString(), type:d.type, durationMin:Math.max(1, Math.round((Date.now() - d.start)/60000)),
-    exercises, complaints:Object.fromEntries(Object.entries(f.complaints).filter(([,v]) => v)), note:note.trim(), prs};
+    exercises, complaints:Object.fromEntries(Object.entries(f.complaints).filter(([,v]) => v)), note:note.trim(), prs, routinesDone:d.routinesDone || 0};
   D.sessions.push(session); D.sessions.sort((a,b) => a.date.localeCompare(b.date));
   D.draft = null; save();
   const after = earnedSteps();
   const unlocked = [...after].filter(k => !before.has(k)).map(k => { const [pid, i] = k.split(':'); const p = PATHS.find(x => x.id === pid); const next = p.steps[Number(i) + 1]; return {path:p, step:p.steps[Number(i)][0], next: next ? next[0] : null}; });
   const xpGain = XP.session + prs.length * XP.pr + unlocked.length * XP.step;
-  UI.lastSaved = {session, unlocked, xpGain}; UI.overlay = 'saved'; render();
+  const newBadges = badgeList().filter(b => b.got && !badgesBefore.has(b.id));
+  UI.plan = null;
+  UI.lastSaved = {session, unlocked, xpGain, newBadges}; UI.overlay = 'saved'; render();
 }
 function renderSaved(){
-  const {session:s, unlocked, xpGain} = UI.lastSaved;
+  const {session:s, unlocked, xpGain, newBadges} = UI.lastSaved;
   const days = D.meta.lastBackup ? Math.floor((Date.now() - new Date(D.meta.lastBackup))/864e5) : null;
   return `<div class="overlay"><div class="in" style="gap:14px;justify-content:center">
     ${logoSvg(64)}
@@ -1496,6 +1669,7 @@ function renderSaved(){
     <p class="sec">${TYPES[s.type].label} · ${s.durationMin} min · <span style="color:var(--gold-text)">+${xpGain} XP</span></p>
     ${unlocked.map(u => `<div class="card gold"><div style="font-weight:700;font-size:17px">Stap behaald: ${esc(exInfo(u.step).name)}</div>
       <div class="small mt4">${u.next ? 'Vrijgespeeld in ' + esc(u.path.name) + ': ' + esc(exInfo(u.next).name) : 'Je hebt het hele ' + esc(u.path.name) + '-pad voltooid.'} · +${XP.step} XP</div></div>`).join('')}
+    ${(newBadges || []).map(b => `<div class="card gold"><div style="font-weight:700">Nieuwe badge: ${esc(b.name)}</div></div>`).join('')}
     ${s.prs.length ? `<div class="card gold">${s.prs.map(p => { const m = exInfo(p.ex).m; return `<div class="between"><span style="font-weight:600">Nieuw PR · ${esc(exInfo(p.ex).name)}</span><span>${fmtVal(p.value, m)}</span></div>`; }).join('')}</div>` : ''}
     <div class="card"><div class="small">${days === null ? 'Je hebt nog geen back-up gemaakt.' : 'Laatste back-up ' + days + (days===1?' dag':' dagen') + ' geleden.'}</div>
       <button class="btn primary block mt8" data-a="export">Back-up maken</button></div>
@@ -1521,6 +1695,7 @@ function renderProfile(){
     <div class="card kpi" style="padding:12px"><div class="l">Skill</div><div class="v">${byType('skill')}</div></div>
     <div class="card kpi" style="padding:12px"><div class="l">Stretch</div><div class="v">${byType('stretch')}</div></div>
   </div>
+  ${badgesHtml()}
   ${installPrompt ? `<button class="btn primary block" data-a="install">Kalos installeren op je telefoon</button>` : (isInstalled() ? '' : `<div class="card"><div style="font-weight:600">Kalos installeren</div>
     <ol class="small sec" style="margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px">
       <li>Open deze pagina in Chrome zelf, niet in een andere app.</li>
@@ -1543,7 +1718,7 @@ function renderProfile(){
     <button class="btn ghost block" data-a="demo">Demo-data laden</button>
     <button class="btn danger block" data-a="wipe">Alles wissen</button>
   </div>
-  <p class="tiny sec" style="text-align:center;margin-top:8px">Kalos · fase 4 · ${allEx().length} oefeningen · dataformaat v${SCHEMA}</p>`;
+  <p class="tiny sec" style="text-align:center;margin-top:8px">Kalos · fase 5 · ${allEx().length} oefeningen · dataformaat v${SCHEMA}</p>`;
 }
 
 /* ============ Export / import / demo ============ */
@@ -1659,11 +1834,11 @@ document.addEventListener('click', async ev => {
     case 'fin-save': saveSession(); break;
     case 'fin-discard': { const ok = await modal('Training weggooien?', 'Alle sets van deze training worden verwijderd. Dit kun je niet ongedaan maken.', [{label:'Weggooien', value:true, kind:'danger'}, {label:'Annuleren', value:false}]);
       if(ok){ D.draft = null; save(); UI.overlay = null; render(); } break; }
-    case 'saved-close': UI.overlay = null; UI.tab = 'today'; render(); break;
+    case 'saved-close': UI.overlay = null; UI.tab = 'today'; UI.showTypes = false; render(); break;
     case 'export': await doExport(); if(UI.overlay === 'saved') renderLayer(); break;
     case 'import': $('#importFile').click(); break;
     case 'demo': { const ok = await modal('Demo-data laden?', 'Je huidige data wordt vervangen door voorbeeldtrainingen van de afgelopen 8 weken. Maak eerst een back-up als je je eigen data wilt bewaren.', [{label:'Demo-data laden', value:true, kind:'primary'}, {label:'Annuleren', value:false}]);
-      if(ok){ D = demoData(); save(); UI.tab = 'today'; render(); toast('Demo-data geladen'); } break; }
+      if(ok){ D = demoData(); recomputePRs(); save(); UI.plan = null; UI.tab = 'today'; render(); toast('Demo-data geladen'); } break; }
     case 'wipe': { const ok = await modal('Alles wissen?', 'Al je trainingen, instellingen en je startniveau worden van deze telefoon verwijderd. Dit kun je niet ongedaan maken.', [{label:'Alles wissen', value:true, kind:'danger'}, {label:'Annuleren', value:false}]);
       if(ok){ D = defaults(); save(); UI.ob.step = 0; render(); } break; }
     case 'routine-start': UI.overlay = null; await startRoutine(v); break;
@@ -1696,7 +1871,7 @@ document.addEventListener('click', async ev => {
     case 'log-filter': UI.logFilter = v; UI.logMore = false; render(); break;
     case 'log-more': UI.logMore = true; render(); break;
     case 'open-session': UI.sessId = v; UI.overlay = 'session'; renderLayer(); break;
-    case 'sess-close': sessNoteSave(); save(); UI.overlay = null; render(); break;
+    case 'sess-close': sessNoteSave(); save(); UI.overlay = null; UI.plan = null; render(); break;
     case 'sess-type': { sessNoteSave(); const s = D.sessions.find(x => x.id === UI.sessId); s.type = v; save(); renderLayer(); break; }
     case 'sess-rpe': { sessNoteSave(); const s = D.sessions.find(x => x.id === UI.sessId); const e = s.exercises[Number(el.dataset.e)]; e.rpe = e.rpe === Number(v) ? null : Number(v); save(); renderLayer(); break; }
     case 'sess-comp': { sessNoteSave(); const s = D.sessions.find(x => x.id === UI.sessId); s.complaints = s.complaints || {}; s.complaints[v] = ((s.complaints[v] || 0) + 1) % 3; if(!s.complaints[v]) delete s.complaints[v]; save(); renderLayer(); break; }
@@ -1707,7 +1882,7 @@ document.addEventListener('click', async ev => {
       const isReps = info.m === 'reps'; const n = await promptNumber(info.name, isReps ? st.reps : st.hold, isReps ? 'herhalingen' : 'seconden', isReps ? 1 : 0.1);
       if(n !== null){ if(isReps) st.reps = n; else st.hold = n; recomputePRs(); save(); renderLayer(); } break; }
     case 'sess-delete': { const ok = await modal('Training verwijderen?', 'Deze training verdwijnt uit je logboek, grafieken en skill tree. Dit kun je niet ongedaan maken.', [{label:'Verwijderen', value:true, kind:'danger'}, {label:'Annuleren', value:false}]);
-      if(ok){ D.sessions = D.sessions.filter(x => x.id !== UI.sessId); recomputePRs(); save(); UI.overlay = null; render(); toast('Training verwijderd'); } break; }
+      if(ok){ D.sessions = D.sessions.filter(x => x.id !== UI.sessId); recomputePRs(); save(); UI.overlay = null; UI.plan = null; render(); toast('Training verwijderd'); } break; }
     case 'fav': toggleIn(D.favorites, v); save(); renderLayer(); if(UI.tab === 'ex'){ const L = $('#exList'); if(L) L.innerHTML = exListHtml(); } break;
     case 'avoid': ev.preventDefault(); toggleIn(D.avoid, v); save(); renderLayer(); if(UI.tab === 'ex'){ const L = $('#exList'); if(L) L.innerHTML = exListHtml(); } break;
     case 'unavoid': toggleIn(D.avoid, v); save(); render(); break;
@@ -1724,6 +1899,12 @@ document.addEventListener('click', async ev => {
     case 'cf-delete': { const used = D.sessions.some(s => s.exercises.some(e => e.ex === UI.cf.id));
       const ok = await modal('Oefening verwijderen?', used ? 'Je hebt deze oefening al gelogd. Die trainingen blijven bewaard, maar de oefening verdwijnt uit de bibliotheek.' : 'De oefening verdwijnt uit de bibliotheek.', [{label:'Verwijderen', value:true, kind:'danger'}, {label:'Annuleren', value:false}]);
       if(ok){ D.customExercises = D.customExercises.filter(e => e.id !== UI.cf.id); D.favorites = D.favorites.filter(x => x !== UI.cf.id); save(); UI.overlay = null; render(); } break; }
+    case 'plan-start': await startPlan(); break;
+    case 'plan-other': UI.showTypes = !UI.showTypes; render(); break;
+    case 'plan-del': UI.plan.items.splice(Number(v), 1); render(); break;
+    case 'plan-swap': UI.swapIdx = Number(v); UI.overlay = 'swap'; renderLayer(); break;
+    case 'swap-close': UI.overlay = null; render(); break;
+    case 'swap-pick': { const old = UI.plan.items[UI.swapIdx]; const pi = pathOf(v); UI.plan.items[UI.swapIdx] = planItem(v, old.sets, pi ? pi.target : (exInfo(v).m === 'reps' ? 10 : 30)); UI.overlay = null; render(); break; }
     case 'install': if(installPrompt){ installPrompt.prompt(); await installPrompt.userChoice.catch(()=>{}); installPrompt = null; render(); } break;
   }
 });
