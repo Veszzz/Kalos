@@ -1,0 +1,28 @@
+# Kalos
+
+Kalos is een offline web-app voor calisthenics: je logt holds, reps en stretches, en ziet je voortgang richting full planche, side split, HSPU en muscle-up.
+
+**App:** https://veszzz.github.io/Kalos/
+
+## Installeren op Android
+
+1. Open de link hierboven in Chrome.
+2. Kies in het menu "App installeren" (of de knop onder Profiel in de app).
+3. Kalos staat nu tussen je apps en werkt ook zonder internet.
+
+## Bestanden
+
+| Bestand | Wat het doet |
+| --- | --- |
+| `index.html` | De hele app: schermen, logica en opslag |
+| `manifest.json` | Naam, kleuren en iconen voor installatie |
+| `sw.js` | Service worker: offline werken en updates ophalen |
+| `icon*.png`, `icon.svg` | Het Kalos-icoon |
+
+## Data
+
+Je trainingsdata staat alleen op je telefoon (in de browseropslag), niet in deze repository. Maak regelmatig een back-up via Profiel › Back-up exporteren.
+
+## Status
+
+Fase 1 van 6: instellen, hold- en rust-timer met stem, reps loggen, training afronden, export en import.

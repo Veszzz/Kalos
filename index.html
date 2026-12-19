@@ -1,0 +1,746 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E1013">
+<meta name="description" content="Kalos: calisthenics-voortgang loggen, coachen en zien.">
+<title>Kalos</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  --bg:#0E1013; --card:#181B20; --card2:#23272E; --line:#2A2F37; --deep:#14171B;
+  --text:#ECEEF1; --sec:#9BA1A9; --mute:#6E747C;
+  --accent:#3FC79A; --accent-soft:#124A38; --accent-ink:#06261B; --accent-text:#7FDDBB;
+  --gold:#E8B84A; --gold-soft:#3A2D0E; --gold-text:#F5D58C;
+  --warn:#F08A4B; --warn-soft:#2A1E14; --warn-text:#F3D9C2;
+  --r:14px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.45}
+body{min-height:100vh;min-height:100dvh}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+h1{margin:0;font-size:24px;font-weight:600}
+h2{margin:0;font-size:18px;font-weight:600}
+p{margin:0}
+.app{max-width:560px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column}
+.page{flex:1;padding:24px 20px 110px;display:flex;flex-direction:column;gap:12px}
+.row{display:flex;align-items:center;gap:10px}
+.between{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.sec{color:var(--sec)} .small{font-size:13px} .tiny{font-size:12px}
+.card{background:var(--card);border-radius:var(--r);padding:14px 16px}
+.card.accent{border:1px solid var(--accent)}
+.card.warn{background:var(--warn-soft);border:1px solid #6B4423;color:var(--warn-text)}
+.card.gold{background:var(--gold-soft);border:1px solid #8A6A22;color:var(--gold-text)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kpi .l{font-size:13px;color:var(--sec)} .kpi .v{font-size:22px;font-weight:600;margin-top:2px}
+.btn{height:52px;border-radius:14px;padding:0 18px;font-weight:600;font-size:16px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.btn.ghost{border:1px solid #3A3F47;color:var(--text);font-weight:500}
+.btn.danger{border:1px solid #6B4423;color:var(--warn-text);font-weight:500}
+.btn.block{width:100%}
+.btn.big{display:flex;width:100%;height:84px;border-radius:20px;font-size:22px;font-weight:700}
+.btn:active{transform:scale(.98)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:8px 12px;border-radius:10px;background:var(--card2);color:#C9CDD2;font-size:14px;min-height:38px}
+.chip.on{background:var(--accent);color:var(--accent-ink);font-weight:600}
+.chip.done{background:var(--accent-soft);color:#9FE1CB}
+.chip.warn{background:var(--warn-soft);border:1px solid var(--warn);color:var(--warn-text)}
+.chip.warn2{background:#4A2412;border:1px solid var(--warn);color:#FFD7BF;font-weight:600}
+.bar{height:6px;background:var(--card2);border-radius:3px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--accent);border-radius:3px}
+.list{display:flex;flex-direction:column}
+.li{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #1F232A;width:100%;text-align:left}
+.li:last-child{border-bottom:0}
+.dot{width:36px;height:36px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;border:2px solid var(--line);background:var(--deep);color:var(--mute)}
+.dot.done{border-color:var(--gold);background:var(--gold-soft);color:var(--gold-text)}
+.dot.cur{border-color:var(--accent);background:var(--accent-soft);color:var(--text)}
+.tag{font-size:12px;padding:4px 8px;border-radius:8px;background:var(--card2);color:#C9CDD2;white-space:nowrap}
+.tag.cur{background:var(--accent-soft);color:#9FE1CB}
+.tag.gold{background:var(--gold-soft);color:var(--gold-text)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:rgba(14,16,19,.96);border-top:1px solid #23272E;display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs .in{max-width:560px;width:100%;display:flex}
+nav.tabs button{flex:1;height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--sec);font-size:12px}
+nav.tabs button.on{color:var(--accent)}
+nav.tabs svg{width:22px;height:22px}
+label.field{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #23272E}
+label.field:last-child{border-bottom:0}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper button{width:44px;height:44px;border-radius:12px;border:1px solid #3A3F47;font-size:20px}
+.stepper .val{min-width:64px;height:44px;border-radius:12px;background:var(--card2);display:flex;align-items:center;justify-content:center;font-weight:600}
+.switch{width:52px;height:30px;border-radius:15px;background:var(--card2);position:relative;flex-shrink:0}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#9BA1A9;transition:left .15s}
+.switch.on{background:var(--accent)} .switch.on::after{left:25px;background:var(--accent-ink)}
+textarea,input[type=text]{width:100%;background:var(--card2);border:0;border-radius:12px;padding:12px;color:var(--text);outline:none}
+textarea{min-height:70px;resize:vertical}
+.overlay{position:fixed;inset:0;background:var(--bg);z-index:20;overflow-y:auto}
+.overlay .in{max-width:560px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding:20px 20px calc(24px + env(safe-area-inset-bottom))}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:15;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--card);border-radius:24px 24px 0 0;width:100%;max-width:560px;max-height:92dvh;overflow-y:auto;padding:12px 20px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+.grab{width:40px;height:4px;border-radius:2px;background:#3A3F47;align-self:center}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:40;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal{background:var(--card);border-radius:18px;padding:20px;max-width:420px;width:100%;display:flex;flex-direction:column;gap:14px}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#2A2F37;color:var(--text);padding:12px 16px;border-radius:12px;z-index:50;font-size:14px;max-width:90vw;text-align:center}
+.iconbtn{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:center;font-size:20px}
+.ring-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:300px}
+.phase{font-size:15px;color:var(--sec);margin-bottom:6px;text-align:center}
+.setbars{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+.setbars i{width:28px;height:6px;border-radius:3px;background:var(--line)}
+.setbars i.d{background:var(--accent)}
+.empty{text-align:center;padding:28px 12px;color:var(--sec)}
+.hidden{display:none!important}
+.mt8{margin-top:8px}.mt4{margin-top:4px}
+.setchip{display:inline-flex;align-items:center;gap:6px;padding:6px 6px 6px 10px;border-radius:10px;background:var(--card2);font-size:14px}
+.setchip button{width:26px;height:26px;border-radius:8px;color:var(--sec);font-size:16px}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<div id="layer"></div>
+<input type="file" id="importFile" accept="application/json,.json" class="hidden">
+<script>
+'use strict';
+/* ============ Bibliotheek ============ */
+const EX = {
+  'planche-lean':{name:'Planche Lean',cat:'holds',m:'hold',cues:'Leun ver voorbij je handen, armen gestrekt, schouders omlaag.',mistake:'Ellebogen buigen om verder te leunen.',lighter:'Kortere leunhoek, op parallettes'},
+  'tuck-planche':{name:'Tuck Planche',cat:'holds',m:'hold',cues:'Duw de vloer weg, schouders voor je handen, rug rond, knieën tegen de borst.',mistake:'Ellebogen buigen om hoger te komen.',lighter:'Planche Lean op parallettes'},
+  'adv-tuck-planche':{name:'Advanced Tuck Planche',cat:'holds',m:'hold',cues:'Rug plat, heupen omhoog tot schouderhoogte, knieën los van de borst.',mistake:'Heupen laten zakken.',lighter:'Tuck Planche'},
+  'straddle-planche':{name:'Straddle Planche',cat:'holds',m:'hold',cues:'Benen wijd en gestrekt, lichaam in één lijn, schouders ver naar voren.',mistake:'Doorhangen in de onderrug.',lighter:'Advanced Tuck Planche'},
+  'full-planche':{name:'Full Planche',cat:'holds',m:'hold',cues:'Benen gesloten, billen aanspannen, lichaam evenwijdig aan de vloer.',mistake:'Te weinig voorover leunen.',lighter:'Straddle Planche'},
+  'pike-pushup':{name:'Pike Push-up',cat:'push',m:'reps',cues:'Heupen hoog, hoofd vóór je handen naar de vloer.',mistake:'Ellebogen ver naar buiten.',lighter:'Minder diep zakken'},
+  'elevated-pike':{name:'Elevated Pike Push-up',cat:'push',m:'reps',cues:'Voeten op een kist, romp zo verticaal mogelijk.',mistake:'Rug hol trekken.',lighter:'Pike Push-up'},
+  'wall-handstand':{name:'Wall Handstand Hold',cat:'holds',m:'hold',cues:'Buik naar de muur, schouders naar je oren duwen, lichaam lang.',mistake:'Holle rug.',lighter:'Pike hold op een kist'},
+  'neg-wall-hspu':{name:'Negative Wall HSPU',cat:'push',m:'reps',cues:'Zak in 3 tot 5 seconden, hoofd naar de driehoek vóór je handen.',mistake:'Zakken zonder controle.',lighter:'Elevated Pike Push-up'},
+  'wall-hspu':{name:'Strict Wall HSPU',cat:'push',m:'reps',cues:'Volledige beweging, ellebogen iets naar voren.',mistake:'Benen gebruiken om omhoog te komen.',lighter:'Negative Wall HSPU'},
+  'free-hspu':{name:'Freestanding HSPU',cat:'push',m:'reps',cues:'Balans vanuit je vingers, rustig zakken.',mistake:'Overbalanceren door te snel te gaan.',lighter:'Strict Wall HSPU'},
+  'pullup':{name:'Pull-up',cat:'pull',m:'reps',cues:'Volledig hangen, kin over de stang, schouderbladen eerst.',mistake:'Halve herhalingen.',lighter:'Band onder de voeten'},
+  'c2b-pullup':{name:'Explosive Chest-to-Bar Pull-up',cat:'pull',m:'reps',cues:'Explosief trekken tot je borst de stang raakt.',mistake:'Benen laten zwaaien.',lighter:'Pull-up'},
+  'straight-bar-dip':{name:'Straight Bar Dip',cat:'push',m:'reps',cues:'Leun over de stang, ellebogen naar achteren.',mistake:'Schouders naar je oren.',lighter:'Parallel Bar Dip'},
+  'banded-mu':{name:'Banded Muscle-up',cat:'pull',m:'reps',cues:'Trek hoog en laag, snelle transitie over de stang.',mistake:'Eén arm eerst over de stang.',lighter:'Jumping Muscle-up'},
+  'strict-mu':{name:'Strict Muscle-up',cat:'pull',m:'reps',cues:'Valse grip, trek naar je heupen, polsen snel over de stang.',mistake:'Kippen met de benen.',lighter:'Banded Muscle-up'},
+  'frog-stretch':{name:'Frog Stretch',cat:'stretch',m:'stretch',cues:'Knieën breed, heupen rustig naar achteren laten zakken.',mistake:'Holle onderrug.',lighter:'Knieën minder breed'},
+  'horse-stance':{name:'Horse Stance Hold',cat:'holds',m:'hold',cues:'Knieën naar buiten, borst omhoog, gewicht op je hielen.',mistake:'Knieën naar binnen laten vallen.',lighter:'Minder diep zitten'},
+  'pancake-lean':{name:'Pancake Lean',cat:'stretch',m:'stretch',cues:'Benen wijd, borst naar de vloer, rug lang.',mistake:'Rug bol trekken.',lighter:'Handen op een blok'},
+  'active-side-split':{name:'Active Side Split Hold',cat:'stretch',m:'hold',cues:'Handen op blokken, benen actief aanspannen, heupen recht.',mistake:'Heupen naar achteren draaien.',lighter:'Hogere blokken'},
+  'side-split':{name:'Full Side Split',cat:'stretch',m:'stretch',cues:'Bekken recht, tenen omhoog, rustig ademen.',mistake:'Forceren met pijn in de knieën.',lighter:'Active Side Split Hold'},
+  'pppu':{name:'Pseudo Planche Push-up',cat:'push',m:'reps',cues:'Handen bij je heupen, schouders voor je handen, vingers naar achteren.',mistake:'Leunhoek verliezen onderin.',lighter:'Minder leunhoek'},
+  'tuck-negatives':{name:'Tuck Planche Negatives',cat:'push',m:'reps',cues:'Vanuit support langzaam naar tuck laten zakken.',mistake:'Ellebogen buigen.',lighter:'Planche Lean'},
+  'dip':{name:'Parallel Bar Dip',cat:'push',m:'reps',cues:'Schouders omlaag, zak tot je schouder onder je elleboog is.',mistake:'Te ondiep.',lighter:'Band ter ondersteuning'},
+  'support-hold':{name:'Support Hold',cat:'holds',m:'hold',cues:'Armen op slot, schouders omlaag, lichaam stil.',mistake:'Schouders naar je oren.',lighter:'Voeten licht op de vloer'},
+  'cossack-squat':{name:'Cossack Squat',cat:'legs',m:'reps',cues:'Zak opzij, ander been gestrekt met tenen omhoog.',mistake:'Hak loskomen.',lighter:'Hand op een steun'},
+  'butterfly':{name:'Butterfly Stretch',cat:'stretch',m:'stretch',cues:'Voetzolen tegen elkaar, knieën rustig laten zakken.',mistake:'Knieën omlaag duwen met kracht.',lighter:'Rug tegen de muur'}
+};
+const PATHS = [
+  {id:'planche',name:'Planche',star:true,steps:[['planche-lean',30],['tuck-planche',15],['adv-tuck-planche',10],['straddle-planche',8],['full-planche',5]],support:['pppu','tuck-negatives','support-hold']},
+  {id:'split',name:'Side Split',star:true,steps:[['frog-stretch',60],['horse-stance',60],['pancake-lean',60],['active-side-split',30],['side-split',30]],support:['cossack-squat','butterfly']},
+  {id:'hspu',name:'HSPU',steps:[['pike-pushup',12],['elevated-pike',10],['wall-handstand',60],['neg-wall-hspu',5],['wall-hspu',5],['free-hspu',3]],support:['dip']},
+  {id:'muscleup',name:'Muscle-up',steps:[['pullup',10],['c2b-pullup',5],['straight-bar-dip',10],['banded-mu',3],['strict-mu',3]],support:['dip']}
+];
+const UNIT = m => m === 'reps' ? 'reps' : 's';
+const COMPLAINTS = [['pols','Pols'],['elleboog','Elleboog'],['schouder','Schouder']];
+
+/* ============ Opslaglaag ============ */
+const KEY = 'kalos.data';
+const SCHEMA = 1;
+function defaults(){
+  return {schemaVersion:SCHEMA,
+    settings:{rest:60,prep:5,voice:true,vibrate:true,shortPerWeek:3},
+    startLevels:{}, avoid:[], customExercises:[], routines:[], sessions:[], draft:null,
+    meta:{createdAt:new Date().toISOString(),lastBackup:null,onboarded:false}};
+}
+function migrate(d){
+  const base = defaults();
+  if(!d || typeof d !== 'object') return base;
+  const out = Object.assign({}, base, d);
+  out.settings = Object.assign({}, base.settings, d.settings || {});
+  out.meta = Object.assign({}, base.meta, d.meta || {});
+  for(const k of ['avoid','customExercises','routines','sessions']) if(!Array.isArray(out[k])) out[k] = [];
+  if(!out.startLevels || typeof out.startLevels !== 'object') out.startLevels = {};
+  out.schemaVersion = SCHEMA;
+  return out;
+}
+const store = {
+  load(){ try{ return migrate(JSON.parse(localStorage.getItem(KEY))); }catch(e){ return defaults(); } },
+  save(d){ try{ localStorage.setItem(KEY, JSON.stringify(d)); return true; }catch(e){ toast('Opslaan lukte niet: de opslag is vol of geblokkeerd.'); return false; } }
+};
+let D = store.load();
+function save(){ store.save(D); }
+if(navigator.storage && navigator.storage.persist){ navigator.storage.persist().catch(()=>{}); }
+
+/* ============ Helpers ============ */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const fmt1 = n => (Math.round(n*10)/10).toString().replace('.', ',');
+const mmss = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); };
+const DAYS = ['zo','ma','di','wo','do','vr','za'];
+const MONTHS = ['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
+const dlabel = iso => { const d = new Date(iso); return DAYS[d.getDay()] + ' ' + d.getDate() + ' ' + MONTHS[d.getMonth()]; };
+function exInfo(id){ return EX[id] || (D.customExercises.find(e => e.id === id)) || {name:id,m:'reps',cues:'',mistake:''}; }
+function valOf(set, m){ return m === 'reps' ? (set.reps || 0) : (set.hold || 0); }
+function fmtVal(v, m){ return m === 'reps' ? v + ' reps' : fmt1(v) + ' s'; }
+function pathOf(exId){ for(const p of PATHS){ const i = p.steps.findIndex(s => s[0] === exId); if(i >= 0) return {path:p, index:i, target:p.steps[i][1]}; } return null; }
+function bestOf(exId, sessions = D.sessions){
+  const m = exInfo(exId).m; let best = 0;
+  for(const s of sessions) for(const e of s.exercises) if(e.ex === exId) for(const st of e.sets) best = Math.max(best, valOf(st, m));
+  const sl = startBest(exId); return Math.max(best, sl);
+}
+function startBest(exId){
+  for(const p of PATHS){ const L = D.startLevels[p.id]; if(L && L.currentEx === exId && L.best) return L.best; }
+  return 0;
+}
+function lastSetsOf(exId){
+  for(let i = D.sessions.length - 1; i >= 0; i--){ const e = D.sessions[i].exercises.find(x => x.ex === exId); if(e) return {date:D.sessions[i].date, sets:e.sets}; }
+  return null;
+}
+function weekStart(d = new Date()){ const x = new Date(d); x.setHours(0,0,0,0); const day = (x.getDay()+6)%7; x.setDate(x.getDate()-day); return x; }
+function toast(msg){ const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2800); }
+function modal(title, text, buttons){
+  return new Promise(res => {
+    const bg = document.createElement('div'); bg.className = 'modal-bg';
+    const m = document.createElement('div'); m.className = 'modal';
+    const h = document.createElement('h2'); h.textContent = title; m.appendChild(h);
+    if(text){ const p = document.createElement('p'); p.className = 'sec'; p.textContent = text; m.appendChild(p); }
+    const row = document.createElement('div'); row.style.cssText = 'display:flex;flex-direction:column;gap:8px';
+    buttons.forEach(b => { const btn = document.createElement('button'); btn.className = 'btn block ' + (b.kind || 'ghost'); btn.textContent = b.label; btn.onclick = () => { bg.remove(); res(b.value); }; row.appendChild(btn); });
+    m.appendChild(row); bg.appendChild(m); document.body.appendChild(bg);
+  });
+}
+
+/* ============ Geluid, stem, trillen, scherm aan ============ */
+let audioCtx = null;
+function beep(freq = 880, ms = 160){
+  try{ audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.frequency.value = freq; o.connect(g); g.connect(audioCtx.destination);
+    g.gain.setValueAtTime(0.25, audioCtx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + ms/1000);
+    o.start(); o.stop(audioCtx.currentTime + ms/1000); }catch(e){}
+}
+let nlVoice = null;
+function pickVoice(){ if(!('speechSynthesis' in window)) return; const v = speechSynthesis.getVoices(); nlVoice = v.find(x => /^nl/i.test(x.lang)) || null; }
+if('speechSynthesis' in window){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function say(text){
+  if(!D.settings.voice || !('speechSynthesis' in window)) return;
+  try{ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'nl-NL'; if(nlVoice) u.voice = nlVoice; u.rate = 1.05; speechSynthesis.speak(u); }catch(e){}
+}
+function buzz(p){ if(D.settings.vibrate && navigator.vibrate) navigator.vibrate(p); }
+let wakeLock = null;
+async function keepAwake(on){
+  try{
+    if(on && 'wakeLock' in navigator && !wakeLock){ wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); }
+    if(!on && wakeLock){ await wakeLock.release(); wakeLock = null; }
+  }catch(e){}
+}
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible' && T) keepAwake(true); });
+
+/* ============ UI-staat ============ */
+const UI = {tab:'today', sheet:null, overlay:null, ob:{step:0}};
+const ICON = {
+  today:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>',
+  ex:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="5" r="2.5"/><path d="M12 8v13M12 21V8M7 21l5-8 5 8M5 11h14"/></svg>',
+  profile:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>'
+};
+
+function render(){
+  const app = $('#app');
+  if(!D.meta.onboarded){ app.innerHTML = renderOnboarding(); return; }
+  let body = '';
+  if(UI.tab === 'today') body = renderToday();
+  else if(UI.tab === 'ex') body = renderExercises();
+  else body = renderProfile();
+  app.innerHTML = `<main class="page">${body}</main>
+  <nav class="tabs"><div class="in">
+    ${[['today','Vandaag'],['ex','Oefeningen'],['profile','Profiel']].map(([k,l]) => `<button data-a="tab" data-v="${k}" class="${UI.tab===k?'on':''}" aria-label="${l}">${ICON[k]}<span>${l}</span></button>`).join('')}
+  </div></nav>`;
+  renderLayer();
+}
+function renderLayer(){
+  const L = $('#layer');
+  if(UI.overlay === 'finish') L.innerHTML = renderFinish();
+  else if(UI.overlay === 'saved') L.innerHTML = renderSaved();
+  else if(UI.sheet) L.innerHTML = renderSheet();
+  else if(!T) L.innerHTML = '';
+}
+
+/* ============ Onboarding ============ */
+function renderOnboarding(){
+  const s = UI.ob.step;
+  const bars = [0,1,2].map(i => `<div style="flex:1;height:5px;border-radius:3px;background:${i<=s?'var(--accent)':'var(--line)'}"></div>`).join('');
+  let inner = '';
+  if(s === 0){
+    inner = `<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px">
+      ${logoSvg(88)}
+      <h1 style="font-size:32px">Welkom bij Kalos</h1>
+      <p class="sec">Kalos houdt je holds, reps en stretches bij en laat zien hoe je vooruitgaat richting full planche, side split, HSPU en muscle-up.</p>
+      <p class="sec">Eerst geef je aan waar je nu staat. Dat duurt een minuut, en je kunt het later altijd aanpassen.</p>
+    </div>
+    <button class="btn primary block" data-a="ob-next">Beginnen</button>`;
+  } else if(s === 1){
+    inner = `<div><div class="small sec">Stap 2 van 3</div><h1 class="mt4">Waar sta je nu?</h1>
+      <p class="sec small mt4">Tik per doel de hoogste stap die je al beheerst. Alles daaronder telt als behaald. Bij de volgende stap vul je je beste poging in.</p></div>
+      ${PATHS.map(p => obPathCard(p)).join('')}
+      <div class="row" style="margin-top:auto;padding-top:8px"><button class="btn ghost" style="flex:1" data-a="ob-back">Terug</button><button class="btn primary" style="flex:2" data-a="ob-next">Volgende</button></div>`;
+  } else {
+    const st = D.settings;
+    inner = `<div><div class="small sec">Stap 3 van 3</div><h1 class="mt4">Timers en ritme</h1>
+      <p class="sec small mt4">Dit kun je later wijzigen onder Profiel.</p></div>
+      <div class="card">${settingsFields(st)}</div>
+      <div class="row" style="margin-top:auto;padding-top:8px"><button class="btn ghost" style="flex:1" data-a="ob-back">Terug</button><button class="btn primary" style="flex:2" data-a="ob-finish">Kalos starten</button></div>`;
+  }
+  return `<main class="page" style="padding-bottom:24px;min-height:100dvh"><div class="row" style="gap:6px">${bars}</div>${inner}</main>`;
+}
+function obPathCard(p){
+  const L = D.startLevels[p.id] || {mastered:-1, best:0};
+  const cur = p.steps[L.mastered + 1];
+  const curEx = cur ? cur[0] : null;
+  const m = curEx ? exInfo(curEx).m : 'hold';
+  return `<div class="card ${p.star?'accent':''}">
+    <div class="between"><h2>${p.star?'★ ':''}${esc(p.name)}</h2><span class="small" style="color:var(--accent-text)">${L.mastered<0?'Nog niets beheerst':esc(exInfo(p.steps[L.mastered][0]).name)}</span></div>
+    <div class="chips mt8">
+      <button class="chip ${L.mastered<0?'on':''}" data-a="ob-level" data-p="${p.id}" data-v="-1">Nog geen</button>
+      ${p.steps.map((st,i) => `<button class="chip ${i===L.mastered?'on':(i<L.mastered?'done':'')}" data-a="ob-level" data-p="${p.id}" data-v="${i}">${esc(exInfo(st[0]).name)}</button>`).join('')}
+    </div>
+    ${curEx ? `<div class="between" style="align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--card2)">
+      <span class="small">Beste ${esc(exInfo(curEx).name)}</span>
+      <div class="stepper"><button data-a="ob-best" data-p="${p.id}" data-v="-1" aria-label="Minder">−</button><span class="val">${L.best||0} ${UNIT(m)}</span><button data-a="ob-best" data-p="${p.id}" data-v="1" aria-label="Meer">+</button></div>
+    </div>` : `<p class="small mt8" style="color:var(--gold-text)">Alle stappen behaald.</p>`}
+  </div>`;
+}
+function setStartLevel(pid, mastered){
+  const p = PATHS.find(x => x.id === pid);
+  const prev = D.startLevels[pid] || {};
+  const cur = p.steps[mastered + 1];
+  D.startLevels[pid] = {mastered, currentEx: cur ? cur[0] : null, best: prev.mastered === mastered ? (prev.best || 0) : 0};
+}
+function settingsFields(st){
+  return `
+  <label class="field"><span>Rust tussen sets</span><div class="stepper"><button data-a="set" data-k="rest" data-v="-15" aria-label="Minder rust">−</button><span class="val">${mmss(st.rest)}</span><button data-a="set" data-k="rest" data-v="15" aria-label="Meer rust">+</button></div></label>
+  <label class="field"><span>Aftellen voor een hold</span><div class="stepper"><button data-a="set" data-k="prep" data-v="-1" aria-label="Korter">−</button><span class="val">${st.prep} s</span><button data-a="set" data-k="prep" data-v="1" aria-label="Langer">+</button></div></label>
+  <label class="field"><span>Korte sessies per week</span><div class="stepper"><button data-a="set" data-k="shortPerWeek" data-v="-1" aria-label="Minder">−</button><span class="val">${st.shortPerWeek}</span><button data-a="set" data-k="shortPerWeek" data-v="1" aria-label="Meer">+</button></div></label>
+  <label class="field" data-a="toggle" data-k="voice"><span>Stem telt af (3, 2, 1)</span><span class="switch ${st.voice?'on':''}" role="switch" aria-checked="${st.voice}"></span></label>
+  <label class="field" data-a="toggle" data-k="vibrate"><span>Trillen bij doel en einde rust</span><span class="switch ${st.vibrate?'on':''}" role="switch" aria-checked="${st.vibrate}"></span></label>`;
+}
+function logoSvg(size){
+  return `<svg width="${size}" height="${size}" viewBox="0 0 84 84" aria-hidden="true"><rect width="84" height="84" rx="20" fill="#12161B" stroke="#23272E"/><line x1="30" y1="18" x2="30" y2="66" stroke="#3FC79A" stroke-width="8" stroke-linecap="round"/><line x1="32" y1="44" x2="56" y2="18" stroke="#3FC79A" stroke-width="8" stroke-linecap="round"/><line x1="40" y1="36" x2="56" y2="66" stroke="#3FC79A" stroke-width="8" stroke-linecap="round"/><circle cx="64" cy="44" r="5" fill="#E8B84A"/></svg>`;
+}
+
+/* ============ Vandaag ============ */
+function renderToday(){
+  const now = new Date();
+  const ws = weekStart();
+  const week = D.sessions.filter(s => new Date(s.date) >= ws);
+  const kracht = week.filter(s => s.type === 'kracht').length;
+  const kort = week.filter(s => s.type === 'kort').length;
+  const target = D.settings.shortPerWeek;
+  const recent = D.sessions.slice(-5).reverse();
+  const needBackup = D.sessions.length > 0 && (!D.meta.lastBackup || (Date.now() - new Date(D.meta.lastBackup)) > 7*864e5);
+  const dr = D.draft;
+  let draftCard = '';
+  if(dr){
+    const n = dr.exercises.reduce((a,e) => a + e.sets.length, 0);
+    const min = Math.max(1, Math.round((Date.now() - dr.start)/60000));
+    draftCard = `<div class="card accent"><div class="between"><span class="small" style="color:var(--accent)">Training bezig</span><span class="small sec">${min} min · ${n} ${n===1?'set':'sets'}</span></div>
+      <p class="mt4" style="font-size:15px">${dr.exercises.length ? dr.exercises.map(e => esc(exInfo(e.ex).name)).join(', ') : 'Nog geen sets gelogd.'}</p>
+      <div class="row mt8"><button class="btn ghost" style="flex:1" data-a="tab" data-v="ex">Oefening toevoegen</button><button class="btn primary" style="flex:1" data-a="finish">Afronden</button></div></div>`;
+  }
+  return `
+  <div class="between"><div><h1>Vandaag</h1><div class="small sec">${DAYS[now.getDay()]} ${now.getDate()} ${MONTHS[now.getMonth()]}</div></div>${logoSvg(40)}</div>
+  ${needBackup ? `<button class="card warn" style="text-align:left" data-a="export"><div class="small" style="font-weight:600">Tijd voor een back-up</div><div class="small mt4">${D.meta.lastBackup ? 'Laatste back-up ' + Math.floor((Date.now()-new Date(D.meta.lastBackup))/864e5) + ' dagen geleden.' : 'Je hebt nog geen back-up gemaakt.'} Tik om je data te exporteren.</div></button>` : ''}
+  ${draftCard || `<div class="card"><div class="small" style="color:var(--accent)">Klaar om te trainen?</div><p class="mt4" style="font-size:15px">Kies een oefening en start de timer of log je reps. Na afloop rond je de training in één keer af.</p><button class="btn primary block mt8" data-a="tab" data-v="ex">Start training</button></div>`}
+  <div class="grid2">
+    <div class="card kpi"><div class="l">Korte sessies deze week</div><div class="v">${kort} / ${target}</div>
+      <div class="row mt8" style="gap:5px">${Array.from({length:target}, (_,i) => `<div style="flex:1;height:6px;border-radius:3px;background:${i<kort?'var(--accent)':'var(--line)'}"></div>`).join('')}</div></div>
+    <div class="card kpi"><div class="l">Krachttrainingen deze week</div><div class="v">${kracht}</div><div class="tiny sec mt4">doel 1–2</div></div>
+  </div>
+  <h2 class="mt8">Laatste trainingen</h2>
+  ${recent.length ? `<div class="card" style="padding:4px 16px"><div class="list">${recent.map(sessionRow).join('')}</div></div>` : `<div class="empty small">Nog geen trainingen. Je eerste training verschijnt hier.</div>`}`;
+}
+function sessionRow(s){
+  const comp = COMPLAINTS.filter(([k]) => s.complaints && s.complaints[k]).map(([k,l]) => l.toLowerCase() + (s.complaints[k] === 2 ? ' flink' : ' licht'));
+  const rpes = s.exercises.map(e => e.rpe).filter(Boolean);
+  const rpe = rpes.length ? Math.max(...rpes) : null;
+  const right = comp.length ? `<span class="tag" style="background:var(--warn-soft);color:var(--warn-text)">${esc(comp.join(', '))}</span>` : (s.prs && s.prs.length ? `<span class="tag gold">${s.prs.length} PR</span>` : `<span class="tag">${s.type === 'kort' ? 'kort' : 'kracht'}</span>`);
+  return `<div class="li"><div style="flex:1;min-width:0"><div>${esc(s.exercises.map(e => exInfo(e.ex).name).slice(0,3).join(', ') || 'Training')}${s.exercises.length>3?' …':''}</div>
+    <div class="tiny sec mt4">${dlabel(s.date)} · ${s.durationMin} min${rpe ? ' · RPE ' + rpe : ''}</div></div>${right}</div>`;
+}
+
+/* ============ Oefeningen ============ */
+function renderExercises(){
+  return `<h1>Oefeningen</h1>
+  <p class="small sec">Tik een oefening om de timer te starten of reps te loggen. De echte skill tree met vrijspelen komt in de volgende versie.</p>
+  ${PATHS.map(p => {
+    const L = D.startLevels[p.id] || {mastered:-1};
+    return `<div class="card"><div class="between"><h2>${p.star?'★ ':''}${esc(p.name)}</h2><span class="tiny sec">${Math.max(0,L.mastered+1)} / ${p.steps.length} behaald</span></div>
+    <div class="list mt4">${p.steps.map((st,i) => exRow(st[0], i, st[1], L.mastered)).join('')}</div>
+    <div class="tiny sec mt8">Ondersteunend</div>
+    <div class="list">${p.support.map(id => exRow(id, null, null, null)).join('')}</div></div>`;
+  }).join('')}`;
+}
+function exRow(id, i, target, mastered){
+  const e = exInfo(id); const best = bestOf(id);
+  let dot = '', tag = '';
+  if(i !== null){
+    const done = i <= mastered, cur = i === mastered + 1;
+    dot = `<div class="dot ${done?'done':(cur?'cur':'')}">${done ? '✓' : i+1}</div>`;
+    tag = cur ? `<span class="tag cur">${best ? fmtVal(best, e.m) : '–'} / ${target} ${UNIT(e.m)}</span>` : (done ? `<span class="tag gold">behaald</span>` : `<span class="tag">doel ${target} ${UNIT(e.m)}</span>`);
+  } else {
+    dot = `<div class="dot" style="width:28px;height:28px;font-size:11px;margin:0 4px">+</div>`;
+    tag = best ? `<span class="tag">${fmtVal(best, e.m)}</span>` : '';
+  }
+  return `<button class="li" data-a="open-ex" data-v="${id}">${dot}<div style="flex:1;min-width:0"><div>${esc(e.name)}</div><div class="tiny sec">${e.m==='reps'?'herhalingen':(e.m==='stretch'?'stretch':'hold')}</div></div>${tag}</button>`;
+}
+function renderSheet(){
+  const id = UI.sheet; const e = exInfo(id); const pi = pathOf(id); const best = bestOf(id); const last = lastSetsOf(id);
+  return `<div class="sheet-bg" data-a="close-sheet"><div class="sheet" data-stop="1" role="dialog" aria-label="${esc(e.name)}">
+    <div class="grab"></div>
+    <div class="between" style="align-items:flex-start"><div><h2 style="font-size:21px">${esc(e.name)}</h2>
+      <div class="small sec mt4">${pi ? esc(pi.path.name) + ' · stap ' + (pi.index+1) + ' · doel ' + pi.target + ' ' + UNIT(e.m) : 'Ondersteunende oefening'}</div></div>
+      <div style="text-align:right"><div style="font-size:22px;font-weight:700;color:var(--accent-text)">${best ? fmtVal(best, e.m) : '–'}</div><div class="tiny sec">beste</div></div></div>
+    ${last ? `<div class="small sec">Laatst ${dlabel(last.date)}: ${last.sets.map(s => e.m==='reps' ? s.reps + (s.kg ? '+' + fmt1(s.kg) + 'kg' : '') : fmt1(s.hold)).join(' · ')} ${UNIT(e.m)}</div>` : ''}
+    <div style="display:flex;flex-direction:column;gap:8px">
+      ${e.cues ? `<p style="font-size:15px"><span style="color:var(--accent-text);font-weight:600">Cue </span>${esc(e.cues)}</p>` : ''}
+      ${e.mistake ? `<p style="font-size:15px"><span style="color:var(--warn);font-weight:600">Fout </span>${esc(e.mistake)}</p>` : ''}
+      ${e.lighter ? `<p class="small sec">Lichter: ${esc(e.lighter)}</p>` : ''}
+    </div>
+    <div class="row"><button class="btn primary" style="flex:2" data-a="start" data-v="${id}">${e.m==='reps' ? 'Reps loggen' : 'Start hold-timer'}</button><button class="btn ghost" style="flex:1" data-a="close-sheet">Sluiten</button></div>
+  </div></div>`;
+}
+
+/* ============ Training (draft) ============ */
+function ensureDraft(){ if(!D.draft){ D.draft = {id:uid(), start:Date.now(), exercises:[]}; save(); } return D.draft; }
+function addSet(exId, set){
+  const dr = ensureDraft();
+  let e = dr.exercises.find(x => x.ex === exId);
+  if(!e){ e = {ex:exId, sets:[], rpe:null}; dr.exercises.push(e); }
+  e.sets.push(set); save();
+}
+
+/* ============ Timer ============ */
+let T = null; // {exId, m, target, phase, t0, value, setNo, reached, spoken, restTotal, kg, reps, paused, pausedLeft}
+let tick = null;
+function openTimer(exId){
+  ensureDraft();
+  const e = exInfo(exId); const pi = pathOf(exId);
+  const lastE = D.draft.exercises.find(x => x.ex === exId);
+  const prev = lastSetsOf(exId);
+  const lastReps = prev && prev.sets.length ? prev.sets[0].reps : (pi ? pi.target : 8);
+  T = {exId, m:e.m, target: pi ? pi.target : null, phase:null, t0:0, value:0, setNo:(lastE ? lastE.sets.length : 0) + 1, reached:false, spoken:{}, restTotal:D.settings.rest, reps:lastReps || 8, kg:0, best:bestOf(exId)};
+  UI.sheet = null;
+  keepAwake(true);
+  if(e.m === 'reps') startPhase('reps'); else startPhase('prep');
+}
+function startPhase(ph){
+  T.phase = ph; T.t0 = performance.now(); T.spoken = {}; T.paused = false;
+  if(ph === 'hold'){ T.reached = false; beep(990, 220); buzz(60); }
+  if(ph === 'rest'){ T.restTotal = D.settings.rest; }
+  drawTimer();
+  clearInterval(tick); tick = setInterval(onTick, 100);
+}
+function elapsed(){ return T.paused ? T.pausedAt : (performance.now() - T.t0)/1000; }
+function onTick(){
+  if(!T) return;
+  const el = elapsed();
+  if(T.phase === 'prep'){
+    const left = D.settings.prep - el;
+    countdownVoice(left);
+    if(left <= 0){ startPhase('hold'); return; }
+    setText('#tBig', Math.ceil(left)); setRing(1 - left / D.settings.prep);
+  } else if(T.phase === 'hold'){
+    T.value = el;
+    setText('#tBig', fmt1(el));
+    if(T.target){ setRing(Math.min(1, el / T.target));
+      if(!T.reached && el >= T.target){ T.reached = true; buzz([200,100,200]); beep(1320, 260); say('doel'); setText('#tSub', 'Doel gehaald, hou vast of stop'); } }
+    else setRing((el % 60)/60);
+  } else if(T.phase === 'rest'){
+    const left = T.restTotal - el;
+    countdownVoice(left);
+    if(left <= 0){ buzz([300]); beep(660, 300);
+      if(T.m === 'reps') startPhase('reps'); else startPhase('prep');
+      return; }
+    setText('#tBig', mmss(left)); setRing(1 - left / T.restTotal);
+  }
+}
+function countdownVoice(left){
+  for(const n of [3,2,1]){
+    if(left <= n && left > n - 1 && !T.spoken[n]){ T.spoken[n] = true; if(D.settings.voice) say(['','één','twee','drie'][n]); else beep(700, 120); }
+  }
+}
+function setText(sel, v){ const el = $(sel); if(el) el.textContent = v; }
+function setRing(f){ const c = $('#tRing'); if(c) c.setAttribute('stroke-dashoffset', String(Math.round(767 * (1 - Math.max(0, Math.min(1, f)))))); }
+function drawTimer(){
+  const e = exInfo(T.exId); const dr = D.draft;
+  const done = (dr.exercises.find(x => x.ex === T.exId) || {sets:[]}).sets;
+  const setbars = `<div class="setbars">${done.map(() => '<i class="d"></i>').join('')}<i style="background:var(--accent-text)"></i></div>`;
+  const prMark = (T.phase === 'hold' && T.target && T.best && T.m !== 'reps') ? (() => { const a = Math.min(.999, T.best / T.target) * 2 * Math.PI; return `<circle cx="${(140 + 122*Math.sin(a)).toFixed(1)}" cy="${(140 - 122*Math.cos(a)).toFixed(1)}" r="7" fill="#E8B84A" stroke="#0E1013" stroke-width="2"/>`; })() : '';
+  const ring = (big, sub, color) => `<svg width="280" height="280" viewBox="0 0 280 280" role="img" aria-label="Timer">
+    <circle cx="140" cy="140" r="122" fill="none" stroke="#1F232A" stroke-width="16"/>
+    <circle id="tRing" cx="140" cy="140" r="122" fill="none" stroke="${color}" stroke-width="16" stroke-linecap="round" stroke-dasharray="767" stroke-dashoffset="767" transform="rotate(-90 140 140)"/>
+    ${prMark}
+    <text id="tBig" x="140" y="158" text-anchor="middle" fill="#ECEEF1" font-size="72" font-weight="700">${big}</text>
+    <text id="tSub" x="140" y="194" text-anchor="middle" fill="#9BA1A9" font-size="16">${sub}</text></svg>`;
+  let main = '', buttons = '', phaseLabel = '';
+  if(T.phase === 'prep'){
+    phaseLabel = 'Klaar maken';
+    main = ring(Math.ceil(D.settings.prep), 'in positie komen', '#9BA1A9');
+    buttons = `<button class="btn big primary" data-a="t-skip">Nu starten</button>
+      <div class="grid2 mt8"><button class="btn ghost" style="height:60px" data-a="t-close">Stoppen</button><button class="btn ghost" style="height:60px" data-a="t-finish-ex">Klaar met oefening</button></div>`;
+  } else if(T.phase === 'hold'){
+    phaseLabel = 'Hold';
+    main = ring('0', T.target ? 'doel ' + T.target + ' s' : 'tijd loopt', 'var(--accent)');
+    buttons = `<button class="btn big primary" data-a="t-stop">Stop · set bewaren</button>
+      <div class="grid2 mt8"><button class="btn ghost" style="height:60px" data-a="t-discard">Set weggooien</button><button class="btn ghost" style="height:60px" data-a="t-restart">Overnieuw</button></div>`;
+  } else if(T.phase === 'rest'){
+    phaseLabel = 'Rust';
+    main = ring(mmss(T.restTotal), 'daarna set ' + T.setNo, '#5AA9FF');
+    buttons = `<button class="btn big primary" data-a="t-skiprest">Rust overslaan</button>
+      <div class="grid2 mt8"><button class="btn ghost" style="height:60px" data-a="t-addrest">+15 s</button><button class="btn ghost" style="height:60px" data-a="t-finish-ex">Klaar met oefening</button></div>`;
+  } else if(T.phase === 'reps'){
+    phaseLabel = 'Set ' + T.setNo;
+    main = `<div style="display:flex;flex-direction:column;align-items:center;gap:18px;width:100%">
+      <div class="sec">Herhalingen</div>
+      <div class="row" style="gap:16px"><button class="iconbtn" style="width:64px;height:64px;font-size:28px" data-a="t-reps" data-v="-1" aria-label="Minder">−</button>
+        <div style="font-size:84px;font-weight:700;min-width:120px;text-align:center" id="tReps">${T.reps}</div>
+        <button class="iconbtn" style="width:64px;height:64px;font-size:28px" data-a="t-reps" data-v="1" aria-label="Meer">+</button></div>
+      <div class="row" style="gap:10px"><span class="sec small">Extra gewicht</span><div class="stepper"><button data-a="t-kg" data-v="-2.5" aria-label="Minder gewicht">−</button><span class="val" id="tKg">${fmt1(T.kg)} kg</span><button data-a="t-kg" data-v="2.5" aria-label="Meer gewicht">+</button></div></div>
+      ${T.target ? `<div class="small sec">Doel ${T.target} reps · beste ${T.best || '–'}</div>` : ''}
+    </div>`;
+    buttons = `<button class="btn big primary" data-a="t-savereps">Set bewaren</button>
+      <div class="grid2 mt8"><button class="btn ghost" style="height:60px" data-a="t-close">Sluiten</button><button class="btn ghost" style="height:60px" data-a="t-finish-ex">Klaar met oefening</button></div>`;
+  }
+  $('#layer').innerHTML = `<div class="overlay"><div class="in">
+    <div class="between" style="align-items:center"><button class="iconbtn" data-a="t-close" aria-label="Sluiten">‹</button>
+      <div style="text-align:center"><div style="font-weight:600">${esc(e.name)}</div><div class="small sec">${phaseLabel}</div></div><div style="width:44px"></div></div>
+    <div class="mt8">${setbars}</div>
+    <div class="ring-wrap">${main}
+      ${T.m !== 'reps' && T.best ? `<div class="small sec mt8"><span style="color:var(--gold)">●</span> PR ${fmt1(T.best)} s${done.length ? ' · vorige set ' + fmt1(done[done.length-1].hold) + ' s' : ''}</div>` : ''}
+    </div>
+    <div>${buttons}</div>
+    <div class="tiny sec" style="text-align:center;margin-top:12px">Stem ${D.settings.voice?'aan':'uit'} · rust ${mmss(D.settings.rest)} · aftellen ${D.settings.prep} s</div>
+  </div></div>`;
+  if(T.phase === 'hold') setRing(0);
+}
+function closeTimer(){
+  clearInterval(tick); tick = null; T = null; keepAwake(false);
+  if('speechSynthesis' in window) speechSynthesis.cancel();
+  $('#layer').innerHTML = ''; render();
+}
+
+/* ============ Afronden ============ */
+function renderFinish(){
+  const dr = D.draft; const f = UI.fin;
+  const min = Math.max(1, Math.round((Date.now() - dr.start)/60000));
+  return `<div class="overlay"><div class="in" style="gap:12px">
+    <div class="between" style="align-items:center"><h1>Training afronden</h1><button class="iconbtn" data-a="fin-close" aria-label="Terug">×</button></div>
+    <div class="small sec">${min} min · ${dr.exercises.length} ${dr.exercises.length===1?'oefening':'oefeningen'} · klopt alles?</div>
+    <div class="card"><div class="small sec" style="margin-bottom:8px">Soort training</div><div class="chips">
+      <button class="chip ${f.type==='kracht'?'on':''}" data-a="fin-type" data-v="kracht">Krachttraining</button>
+      <button class="chip ${f.type==='kort'?'on':''}" data-a="fin-type" data-v="kort">Korte sessie (skill of stretch)</button></div></div>
+    ${dr.exercises.length ? dr.exercises.map((e, ei) => { const info = exInfo(e.ex); return `<div class="card">
+      <div class="between"><span style="font-weight:600">${esc(info.name)}</span><span class="tiny sec">${e.sets.length} ${e.sets.length===1?'set':'sets'}</span></div>
+      <div class="chips mt8">${e.sets.map((s, si) => `<span class="setchip">${info.m==='reps' ? s.reps + ' reps' + (s.kg ? ' +' + fmt1(s.kg) + ' kg' : '') : fmt1(s.hold) + ' s'}<button data-a="fin-delset" data-e="${ei}" data-s="${si}" aria-label="Set verwijderen">×</button></span>`).join('')}</div>
+      <div class="row mt8" style="gap:6px;flex-wrap:wrap"><span class="tiny sec" style="width:34px">RPE</span>${[6,7,8,9,10].map(r => `<button class="chip ${e.rpe===r?'on':''}" style="min-width:40px" data-a="fin-rpe" data-e="${ei}" data-v="${r}">${r}</button>`).join('')}</div>
+    </div>`; }).join('') : `<div class="empty small">Er zijn geen sets gelogd.</div>`}
+    <div class="card"><div style="font-weight:600;margin-bottom:8px">Klachten?</div>
+      <div class="chips">${COMPLAINTS.map(([k,l]) => { const v = f.complaints[k] || 0; return `<button class="chip ${v===1?'warn':(v===2?'warn2':'')}" data-a="fin-comp" data-v="${k}">${l}${v===1?' · licht':(v===2?' · flink':'')}</button>`; }).join('')}
+      <button class="chip ${!Object.values(f.complaints).some(Boolean)?'on':''}" data-a="fin-comp" data-v="none">Geen</button></div>
+      <div class="tiny sec mt8">Tik nog eens voor "flink", een derde keer om te wissen.</div></div>
+    <textarea id="finNote" placeholder="Notitie, bijvoorbeeld hoe het voelde">${esc(f.note)}</textarea>
+    <div style="margin-top:auto;display:flex;flex-direction:column;gap:8px;padding-top:6px">
+      <button class="btn primary block" data-a="fin-save">Opslaan</button>
+      <button class="btn danger block" data-a="fin-discard">Training weggooien</button>
+    </div>
+  </div></div>`;
+}
+function openFinish(){
+  const d = D.draft; if(!d) return;
+  const stretchOnly = d.exercises.length && d.exercises.every(e => exInfo(e.ex).cat === 'stretch' || exInfo(e.ex).m === 'stretch');
+  const minutes = (Date.now() - d.start) / 60000;
+  UI.fin = {type: (stretchOnly || minutes < 20) ? 'kort' : 'kracht', complaints:{}, note:''};
+  UI.overlay = 'finish'; renderLayer();
+}
+function saveSession(){
+  const d = D.draft; const f = UI.fin;
+  const note = ($('#finNote') || {}).value || '';
+  const exercises = d.exercises.filter(e => e.sets.length);
+  if(!exercises.length){ toast('Er is nog niets gelogd om op te slaan.'); return; }
+  const prs = [];
+  for(const e of exercises){
+    const m = exInfo(e.ex).m; const before = bestOf(e.ex);
+    const now = Math.max(...e.sets.map(s => valOf(s, m)));
+    if(before > 0 && now > before) prs.push({ex:e.ex, value:now, before});
+  }
+  const session = {id:d.id, date:new Date(d.start).toISOString(), type:f.type, durationMin:Math.max(1, Math.round((Date.now() - d.start)/60000)),
+    exercises, complaints:Object.fromEntries(Object.entries(f.complaints).filter(([,v]) => v)), note:note.trim(), prs};
+  D.sessions.push(session); D.sessions.sort((a,b) => a.date.localeCompare(b.date));
+  D.draft = null; save();
+  UI.lastSaved = session; UI.overlay = 'saved'; render();
+}
+function renderSaved(){
+  const s = UI.lastSaved;
+  const days = D.meta.lastBackup ? Math.floor((Date.now() - new Date(D.meta.lastBackup))/864e5) : null;
+  return `<div class="overlay"><div class="in" style="gap:14px;justify-content:center">
+    ${logoSvg(64)}
+    <h1>Training opgeslagen</h1>
+    <p class="sec">${s.durationMin} min · ${s.exercises.reduce((a,e) => a + e.sets.length, 0)} sets</p>
+    ${s.prs.length ? `<div class="card gold">${s.prs.map(p => { const m = exInfo(p.ex).m; return `<div class="between"><span style="font-weight:600">Nieuw PR · ${esc(exInfo(p.ex).name)}</span><span>${fmtVal(p.value, m)}</span></div>`; }).join('')}</div>` : ''}
+    <div class="card"><div class="between" style="align-items:center"><span class="small">${days === null ? 'Je hebt nog geen back-up gemaakt.' : 'Laatste back-up ' + days + (days===1?' dag':' dagen') + ' geleden.'}</span></div>
+      <button class="btn primary block mt8" data-a="export">Back-up maken</button></div>
+    <button class="btn ghost block" data-a="saved-close">Klaar</button>
+  </div></div>`;
+}
+
+/* ============ Profiel ============ */
+let installPrompt = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; if(UI.tab === 'profile') render(); });
+function renderProfile(){
+  const st = D.settings;
+  const total = D.sessions.length;
+  return `<h1>Profiel</h1>
+  <div class="grid3">
+    <div class="card kpi" style="padding:12px"><div class="l">Trainingen</div><div class="v">${total}</div></div>
+    <div class="card kpi" style="padding:12px"><div class="l">Sets</div><div class="v">${D.sessions.reduce((a,s) => a + s.exercises.reduce((b,e) => b + e.sets.length, 0), 0)}</div></div>
+    <div class="card kpi" style="padding:12px"><div class="l">PR's</div><div class="v">${D.sessions.reduce((a,s) => a + (s.prs ? s.prs.length : 0), 0)}</div></div>
+  </div>
+  ${installPrompt ? `<button class="btn primary block" data-a="install">Kalos installeren op je telefoon</button>` : ''}
+  <h2 class="mt8">Instellingen</h2>
+  <div class="card">${settingsFields(st)}</div>
+  <button class="btn ghost block" data-a="redo-onboarding">Startniveau opnieuw instellen</button>
+  <h2 class="mt8">Data</h2>
+  <div class="card" style="display:flex;flex-direction:column;gap:8px">
+    <div class="small sec">${D.meta.lastBackup ? 'Laatste back-up: ' + dlabel(D.meta.lastBackup) : 'Nog geen back-up gemaakt.'} Je data staat alleen op deze telefoon.</div>
+    <button class="btn primary block" data-a="export">Back-up exporteren (JSON)</button>
+    <button class="btn ghost block" data-a="import">Back-up importeren</button>
+    <button class="btn ghost block" data-a="demo">Demo-data laden</button>
+    <button class="btn danger block" data-a="wipe">Alles wissen</button>
+  </div>
+  <p class="tiny sec" style="text-align:center;margin-top:8px">Kalos · fase 1 · dataformaat v${SCHEMA}</p>`;
+}
+
+/* ============ Export / import / demo ============ */
+async function doExport(){
+  const stamp = new Date().toISOString().slice(0,10);
+  const name = `kalos-backup-${stamp}.json`;
+  D.meta.lastBackup = new Date().toISOString();
+  const blob = new Blob([JSON.stringify(D, null, 2)], {type:'application/json'});
+  const file = new File([blob], name, {type:'application/json'});
+  let shared = false;
+  if(navigator.canShare && navigator.canShare({files:[file]})){
+    try{ await navigator.share({files:[file], title:'Kalos back-up'}); shared = true; }catch(e){ if(e && e.name === 'AbortError'){ D.meta.lastBackup = store.load().meta.lastBackup; return; } }
+  }
+  if(!shared){ const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+  save(); toast('Back-up gemaakt'); render();
+}
+async function doImport(file){
+  let data;
+  try{ data = JSON.parse(await file.text()); }catch(e){ toast('Dit bestand is geen geldige Kalos-back-up.'); return; }
+  if(!data || !Array.isArray(data.sessions)){ toast('Dit bestand is geen geldige Kalos-back-up.'); return; }
+  const incoming = migrate(data);
+  const choice = await modal('Back-up importeren', `De back-up bevat ${incoming.sessions.length} trainingen. Wil je die samenvoegen met je huidige data, of je huidige data vervangen?`, [
+    {label:'Samenvoegen', value:'merge', kind:'primary'}, {label:'Vervangen', value:'replace'}, {label:'Annuleren', value:null}]);
+  if(!choice) return;
+  if(choice === 'replace'){ D = incoming; D.meta.onboarded = true; }
+  else {
+    const ids = new Set(D.sessions.map(s => s.id));
+    for(const s of incoming.sessions) if(!ids.has(s.id)) D.sessions.push(s);
+    D.sessions.sort((a,b) => a.date.localeCompare(b.date));
+    const cids = new Set(D.customExercises.map(e => e.id));
+    for(const e of incoming.customExercises) if(!cids.has(e.id)) D.customExercises.push(e);
+    for(const [k,v] of Object.entries(incoming.startLevels)) if(!D.startLevels[k]) D.startLevels[k] = v;
+  }
+  save(); toast('Back-up geïmporteerd'); render();
+}
+function demoData(){
+  const d = defaults(); d.meta.onboarded = true; d.meta.demo = true;
+  d.startLevels = {planche:{mastered:0,currentEx:'tuck-planche',best:3}, split:{mastered:1,currentEx:'pancake-lean',best:30}, hspu:{mastered:1,currentEx:'wall-handstand',best:25}, muscleup:{mastered:0,currentEx:'c2b-pullup',best:2}};
+  const now = Date.now(); let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  for(let w = 8; w >= 0; w--){
+    const base = now - w * 7 * 864e5;
+    const prog = (8 - w) / 8;
+    for(const off of [6, 3]){
+      const t = base - off * 864e5; if(t > now) continue;
+      const holds = [0,1,2,3,4].map(i => Math.round((3 + prog*4.5 - i*0.4 + rnd()*0.8)*10)/10);
+      d.sessions.push({id:'demo' + w + off, date:new Date(t).toISOString(), type:'kracht', durationMin:50 + Math.round(rnd()*15),
+        exercises:[
+          {ex:'tuck-planche', sets:holds.map(h => ({hold:h, source:'timer'})), rpe:9},
+          {ex:'pppu', sets:[0,1,2].map(i => ({reps:Math.round(7 + prog*4 - i), kg:0})), rpe:8},
+          {ex:'pullup', sets:[0,1,2,3].map(i => ({reps:Math.round(6 + prog*3 - i*0.7), kg:0})), rpe:7}],
+        complaints: (w === 3 && off === 3) ? {pols:1} : {}, note:'', prs:[]});
+    }
+    for(const off of [5, 1, 0]){
+      const t = base - off * 864e5; if(t > now || rnd() < 0.25) continue;
+      d.sessions.push({id:'demok' + w + off, date:new Date(t).toISOString(), type:'kort', durationMin:10,
+        exercises:[{ex:'pancake-lean', sets:[{hold:Math.round(30 + prog*25)}], rpe:null},{ex:'horse-stance', sets:[{hold:Math.round(40 + prog*20)}], rpe:null}], complaints:{}, note:'', prs:[]});
+    }
+  }
+  d.sessions.sort((a,b) => a.date.localeCompare(b.date));
+  // PR's achteraf bepalen
+  const seen = {};
+  for(const s of d.sessions){ s.prs = []; for(const e of s.exercises){ const m = EX[e.ex].m; const v = Math.max(...e.sets.map(x => valOf(x, m))); if(v > (seen[e.ex] || 0)){ if(seen[e.ex]) s.prs.push({ex:e.ex, value:v, before:seen[e.ex]}); seen[e.ex] = v; } } }
+  return d;
+}
+
+/* ============ Acties ============ */
+document.addEventListener('click', async ev => {
+  const el = ev.target.closest('[data-a]');
+  if(!el) return;
+  if(el.dataset.a === 'close-sheet' && ev.target.closest('[data-stop]') && !ev.target.closest('button')) return;
+  const a = el.dataset.a, v = el.dataset.v;
+  switch(a){
+    case 'tab': UI.tab = v; UI.sheet = null; render(); window.scrollTo(0,0); break;
+    case 'ob-next': UI.ob.step++; render(); window.scrollTo(0,0); break;
+    case 'ob-back': UI.ob.step = Math.max(0, UI.ob.step - 1); render(); break;
+    case 'ob-level': setStartLevel(el.dataset.p, Number(v)); save(); render(); break;
+    case 'ob-best': { const L = D.startLevels[el.dataset.p] || (setStartLevel(el.dataset.p, -1), D.startLevels[el.dataset.p]); const m = L.currentEx ? exInfo(L.currentEx).m : 'hold'; const step = m === 'reps' ? 1 : (m === 'stretch' ? 5 : 1); L.best = Math.max(0, (L.best || 0) + Number(v) * step); save(); render(); break; }
+    case 'ob-finish': D.meta.onboarded = true; save(); UI.tab = 'today'; render(); break;
+    case 'redo-onboarding': D.meta.onboarded = false; UI.ob.step = 1; render(); window.scrollTo(0,0); break;
+    case 'set': { const k = el.dataset.k; const lim = {rest:[15,300], prep:[0,15], shortPerWeek:[0,7]}[k]; D.settings[k] = Math.min(lim[1], Math.max(lim[0], D.settings[k] + Number(v))); save(); render(); break; }
+    case 'toggle': ev.preventDefault(); D.settings[el.dataset.k] = !D.settings[el.dataset.k]; save(); if(el.dataset.k === 'voice' && D.settings.voice) say('drie, twee, één'); render(); break;
+    case 'open-ex': UI.sheet = v; renderLayer(); break;
+    case 'close-sheet': UI.sheet = null; renderLayer(); break;
+    case 'start': beep(1, 1); openTimer(v); break;
+    case 'finish': openFinish(); break;
+    case 't-skip': startPhase('hold'); break;
+    case 't-stop': { const h = Math.round(elapsed()*10)/10; if(h < 0.5){ toast('Te kort voor een set'); startPhase('prep'); break; }
+      addSet(T.exId, {hold:h, source:'timer'}); if(h > T.best){ T.best = h; }
+      T.setNo++; say(fmt1(h).replace(',', ' komma ') + ' seconden'); startPhase('rest'); break; }
+    case 't-discard': startPhase('prep'); break;
+    case 't-restart': startPhase('prep'); break;
+    case 't-skiprest': if(T.m === 'reps') startPhase('reps'); else startPhase('prep'); break;
+    case 't-addrest': T.restTotal += 15; break;
+    case 't-reps': T.reps = Math.max(0, T.reps + Number(v)); setText('#tReps', T.reps); break;
+    case 't-kg': T.kg = Math.max(0, Math.round((T.kg + Number(v))*10)/10); setText('#tKg', fmt1(T.kg) + ' kg'); break;
+    case 't-savereps': if(T.reps <= 0){ toast('Vul eerst het aantal herhalingen in'); break; }
+      addSet(T.exId, {reps:T.reps, kg:T.kg, source:'manual'}); if(T.reps > T.best) T.best = T.reps; T.setNo++; startPhase('rest'); break;
+    case 't-finish-ex': case 't-close': closeTimer(); UI.tab = 'today'; render(); break;
+    case 'fin-close': UI.overlay = null; render(); break;
+    case 'fin-type': UI.fin.type = v; UI.fin.note = ($('#finNote')||{}).value || ''; renderLayer(); break;
+    case 'fin-rpe': { const e = D.draft.exercises[Number(el.dataset.e)]; e.rpe = e.rpe === Number(v) ? null : Number(v); save(); UI.fin.note = ($('#finNote')||{}).value || ''; renderLayer(); break; }
+    case 'fin-delset': { const e = D.draft.exercises[Number(el.dataset.e)]; e.sets.splice(Number(el.dataset.s), 1); if(!e.sets.length) D.draft.exercises.splice(Number(el.dataset.e), 1); save(); UI.fin.note = ($('#finNote')||{}).value || ''; renderLayer(); break; }
+    case 'fin-comp': { UI.fin.note = ($('#finNote')||{}).value || ''; if(v === 'none') UI.fin.complaints = {}; else UI.fin.complaints[v] = ((UI.fin.complaints[v] || 0) + 1) % 3; renderLayer(); break; }
+    case 'fin-save': saveSession(); break;
+    case 'fin-discard': { const ok = await modal('Training weggooien?', 'Alle sets van deze training worden verwijderd. Dit kun je niet ongedaan maken.', [{label:'Weggooien', value:true, kind:'danger'}, {label:'Annuleren', value:false}]);
+      if(ok){ D.draft = null; save(); UI.overlay = null; render(); } break; }
+    case 'saved-close': UI.overlay = null; UI.tab = 'today'; render(); break;
+    case 'export': await doExport(); if(UI.overlay === 'saved') renderLayer(); break;
+    case 'import': $('#importFile').click(); break;
+    case 'demo': { const ok = await modal('Demo-data laden?', 'Je huidige data wordt vervangen door voorbeeldtrainingen van de afgelopen 8 weken. Maak eerst een back-up als je je eigen data wilt bewaren.', [{label:'Demo-data laden', value:true, kind:'primary'}, {label:'Annuleren', value:false}]);
+      if(ok){ D = demoData(); save(); UI.tab = 'today'; render(); toast('Demo-data geladen'); } break; }
+    case 'wipe': { const ok = await modal('Alles wissen?', 'Al je trainingen, instellingen en je startniveau worden van deze telefoon verwijderd. Dit kun je niet ongedaan maken.', [{label:'Alles wissen', value:true, kind:'danger'}, {label:'Annuleren', value:false}]);
+      if(ok){ D = defaults(); save(); UI.ob.step = 0; render(); } break; }
+    case 'install': if(installPrompt){ installPrompt.prompt(); await installPrompt.userChoice.catch(()=>{}); installPrompt = null; render(); } break;
+  }
+});
+$('#importFile').addEventListener('change', e => { const f = e.target.files[0]; if(f) doImport(f); e.target.value = ''; });
+window.addEventListener('beforeunload', () => { if(T) save(); });
+
+/* ============ Start ============ */
+render();
+if('serviceWorker' in navigator && location.protocol !== 'file:'){
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+</script>
+</body>
+</html>
