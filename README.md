@@ -25,6 +25,8 @@ Je trainingsdata staat alleen op je telefoon (in de browseropslag), niet in deze
 
 ## Status
 
-Fase 2 van 6: bibliotheek met 127 oefeningen en stretches per lichaamsdeel, drie soorten training (kracht, skill, stretch), stretch-timer met wissel van kant, skill tree met vrijspelen in 3 trainingen, schetsen per stap en XP.
+Fase 3 van 6: routines die vanzelf doorlopen (warming-up, cooldown, per spiergroep, split, skill-routines), zelf routines samenstellen, en schetsen bij alle stretches.
+
+Fase 2: bibliotheek met 127 oefeningen en stretches per lichaamsdeel, drie soorten training (kracht, skill, stretch), stretch-timer met wissel van kant, skill tree met vrijspelen in 3 trainingen, schetsen per stap en XP.
 
 Fase 1: instellen, hold- en rust-timer met stem, reps loggen, training afronden, export en import.

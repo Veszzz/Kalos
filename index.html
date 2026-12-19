@@ -70,7 +70,7 @@ p{margin:0}
 .tag.stretch{background:#251F45;color:#CFC6FF}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;background:rgba(14,16,19,.96);border-top:1px solid #23272E;display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
 nav.tabs .in{max-width:560px;width:100%;display:flex}
-nav.tabs button{flex:1;height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--sec);font-size:12px}
+nav.tabs button{flex:1;min-width:0;height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--sec);font-size:12px}
 nav.tabs button.on{color:var(--accent)}
 nav.tabs svg{width:22px;height:22px}
 label.field{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #23272E}
@@ -304,6 +304,94 @@ const SK = {
   'active-side-split':{l:[[80,84,12,86],[80,84,148,86],[80,84,80,50],[80,58,52,74],[80,58,108,74]],h:[80,40],f:'blocks',t:[[16,22,'handen op blokken','a']]},
   'side-split':{l:[[80,86,10,86],[80,86,150,86],[80,86,80,52],[62,64,98,64]],h:[80,42],f:'floor',t:[[16,22,'bekken recht, tenen omhoog','a']]}
 };
+// Schetsen van alle stretches (zelfde stijl als de padstappen)
+const QD = (sh, extra) => [[sh[0], sh[1], 118, 60], [sh[0], sh[1], 64, 88], [118, 60, 118, 88, 148, 88]].concat(extra || []);
+const STAND_FRONT = [[80,30,80,62],[80,62,70,88],[80,62,90,88]];
+Object.assign(SK, {
+  'wrist-circles':{l:STAND_FRONT.concat([[80,38,62,50],[80,38,98,50]]),h:[80,20],f:'floor',t:[[0,0,'rondjes met je polsen','a']]},
+  'wrist-flexor':{l:QD([76,60]),h:[64,54],f:'floor',t:[[0,0,'vingers naar je knieën, leun terug','a']]},
+  'wrist-extensor':{l:QD([76,60]),h:[64,54],f:'floor',t:[[0,0,'handruggen op de vloer','a']]},
+  'palm-pulses':{l:QD([66,60]),h:[54,54],f:'floor',t:[[0,0,'handpalm los en weer neer','a']]},
+  'wrist-pushups':{l:QD([66,60]),h:[54,54],f:'floor',t:[[0,0,'op en neer over je polsen','a']]},
+  'arm-circles':{l:STAND_FRONT.concat([[80,38,54,36],[80,38,106,36]]),h:[80,20],f:'floor',t:[[0,0,'grote rondjes met je armen','a']]},
+  'shoulder-dislocates':{l:STAND_FRONT.concat([[80,36,62,10],[80,36,98,10],[50,10,110,10]]),h:[80,22],f:'floor',t:[[0,0,'armen gestrekt over je hoofd','a']]},
+  'cross-body':{l:STAND_FRONT.concat([[80,38,58,42],[80,40,72,46]]),h:[80,20],f:'floor',t:[[0,0,'arm voor je borst','a']]},
+  'thread-needle':{l:[[72,80,118,60],[118,60,118,88,148,88],[72,84,34,88],[74,78,80,48]],h:[62,82],f:'floor',t:[[0,0,'schouder naar de vloer','a']]},
+  'puppy-pose':{l:[[118,58,118,88,148,88],[118,58,74,82],[74,84,30,88]],h:[64,80],f:'floor',t:[[0,0,'heupen hoog, borst naar de vloer','a']]},
+  'german-hang':{l:[[80,20,88,46],[88,46,72,78],[72,78,58,96]],h:[96,40],f:'bar',t:[[0,0,'langzaam zakken, niet forceren','a']]},
+  'doorway-chest':{l:[[80,30,80,62],[80,62,74,88],[80,62,86,88],[80,36,100,36,100,16]],h:[80,20],f:'wall',t:[[0,0,'onderarm tegen de muur, draai weg','a']]},
+  'lying-pec':{l:[[34,86,124,86],[56,86,58,66]],h:[24,82],f:'floor',t:[[0,0,'op je buik, arm opzij','a']]},
+  'cat-cow':{l:[[70,60,94,46,118,60],[70,60,64,88],[118,60,118,88,148,88]],h:[56,58],f:'floor',t:[[0,0,'rug rond en hol, adem mee','a']]},
+  'childs-pose':{l:[[112,80,92,88,124,88],[112,80,72,84],[72,86,34,88]],h:[62,82],f:'floor',t:[[0,0,'billen naar je hielen','a']]},
+  'cobra':{l:[[150,88,100,88],[100,88,68,60],[68,62,70,88]],h:[58,52],f:'floor',t:[[0,0,'heupen op de vloer, borst omhoog','a']]},
+  'seated-twist':{l:[[80,88,140,88],[80,88,80,52],[80,60,64,72],[80,60,96,70]],h:[80,42],f:'floor',t:[[0,0,'rug lang, draai vanuit je borst','a']]},
+  'passive-dead-hang':{l:[[74,20,76,42],[86,20,84,42],[80,42,80,74],[80,74,74,96],[80,74,86,96]],h:[80,34],f:'bar',t:[[0,0,'volledig ontspannen hangen','a']]},
+  'bridge':{l:[[50,88,60,58],[120,88,106,62],[60,58,84,40,106,62]],h:[52,70],f:'floor',t:[[0,0,'borst richting je handen','a']]},
+  'jefferson-curl':{l:[[128,58,128,32],[128,32,110,42,104,62],[106,58,108,86]],h:[102,72],f:'box',t:[[0,0,'wervel voor wervel omlaag','a']]},
+  'hip-flexor':{l:[[50,88,56,66,90,64],[90,64,110,88,140,88],[90,64,88,30]],h:[88,20],f:'floor',t:[[0,0,'billen aan, heup naar voren','a']]},
+  'quad-stretch':{l:[[80,30,80,60],[80,60,80,88],[80,60,86,76,98,58],[80,40,96,58]],h:[80,20],f:'floor',t:[[0,0,'knieën naast elkaar','a']]},
+  'lizard-pose':{l:[[50,88,52,70,96,74],[96,74,126,88,152,88],[96,74,62,80],[62,80,60,88]],h:[52,76],f:'floor',t:[[0,0,'handen binnen je voet, heupen laag','a']]},
+  'couch-stretch':{l:[[76,88,80,68,110,70],[110,70,94,88,100,56],[110,70,108,34]],h:[108,24],f:'floor',t:[[0,0,'knie tegen de muur, romp rechtop','a']]},
+  'leg-swings':{l:[[70,30,70,62],[70,62,70,88],[70,62,108,74],[70,40,52,52]],h:[70,20],f:'floor',t:[[0,0,'zwaai je been opzij, steeds hoger','a']]},
+  'butterfly':{l:[[80,84,52,78,80,88],[80,84,108,78,80,88],[80,84,80,50]],h:[80,40],f:'floor',t:[[0,0,'knieën rustig laten zakken','a']]},
+  'side-lunge-hold':{l:[[80,66,58,70,52,88],[80,66,130,88],[80,66,76,32]],h:[76,22],f:'floor',t:[[0,0,'gestrekt been, tenen omhoog','a']]},
+  'wall-straddle':{l:[[40,88,100,88],[100,88,80,36],[100,88,128,36]],h:[30,86],f:'floor',t:[[0,0,'benen wijd laten zakken','a']]},
+  'straddle-pnf':{l:[[80,86,20,86],[80,86,140,86],[80,84,80,70],[80,74,62,86],[80,74,98,86]],h:[80,62],f:'floor',t:[[0,0,'aanspannen, dan dieper zakken','a']]},
+  'forward-fold':{l:[[100,88,98,50],[98,50,80,72],[86,64,82,88]],h:[74,80],f:'floor',t:[[0,0,'knieën licht gebogen, buik naar je dijen','a']]},
+  'hamstring-single':{l:[[40,88,110,88],[110,88,100,40],[60,86,98,52]],h:[30,86],f:'floor',t:[[0,0,'been gestrekt, buig vanuit je heup','a']]},
+  'pike-fold':{l:[[70,88,146,88],[70,88,110,70],[100,74,140,86]],h:[120,66],f:'floor',t:[[0,0,'rug lang, borst naar je knieën','a']]},
+  'half-split':{l:[[100,88,140,88],[100,88,100,62],[100,62,54,88],[100,62,76,48],[80,52,80,88]],h:[66,46],f:'floor',t:[[0,0,'voorste been gestrekt, heupen recht','a']]},
+  'front-split':{l:[[80,88,20,88],[80,88,150,88],[80,88,80,52],[80,60,62,74],[80,60,98,74]],h:[80,42],f:'blocks',t:[[0,0,'heupen recht naar voren','a']]},
+  'figure-four':{l:[[40,88,100,88],[100,88,116,62,96,60],[100,88,94,64]],h:[30,86],f:'floor',t:[[0,0,'enkel op je knie, trek naar je toe','a']]},
+  'hip-circles':{l:STAND_FRONT.concat([[80,38,66,50,76,58],[80,38,94,50,84,58]]),h:[80,20],f:'floor',t:[[0,0,'rondjes met je heupen','a']]},
+  'hip-switch':{l:[[80,84,112,82,110,88],[80,84,56,84,44,88],[80,84,80,50]],h:[80,40],f:'floor',t:[[0,0,'knieën van kant wisselen','a']]},
+  'pigeon-pose':{l:[[90,86,150,88],[90,86,60,84],[90,86,56,74],[60,76,58,88]],h:[46,72],f:'floor',t:[[0,0,'heupen recht, leun voorover','a']]},
+  'calf-stretch':{l:[[70,62,40,88],[70,62,84,88],[70,62,90,36],[88,40,102,40]],h:[96,28],f:'wall',t:[[0,0,'achterste hiel op de vloer','a']]},
+  'ankle-mobility':{l:[[90,88,100,66,58,62],[58,62,50,88],[58,62,60,30]],h:[60,20],f:'wall',t:[[0,0,'knie naar de muur','a']]},
+  'downward-dog':{l:[[50,88,92,40],[92,40,130,88]],h:[62,72],f:'floor',t:[[0,0,'heupen hoog, hielen omlaag','a']]},
+  'deep-squat':{l:[[80,88,100,62,70,74],[70,74,84,34],[84,44,100,62]],h:[88,24],f:'floor',t:[[0,0,'hielen op de vloer, borst omhoog','a']]},
+  'neck-side':{l:[[80,34,80,62],[80,62,70,88],[80,62,90,88],[80,40,60,52],[80,40,100,52]],h:[90,24],f:'floor',t:[[0,0,'oor naar je schouder','a']]}
+});
+
+/* ============ Routines ============
+   Een routine is een lijst van items: {ex, secs, sets?}. Stretch-routines lopen met een wisseltijd door, skill-routines met rust tussen de holds. */
+const ROUTINES = [
+  {id:'r-warmup', name:'Warming-up voor kracht', kind:'stretch', warmup:true, group:'warm', trans:5, desc:'Polsen, schouders, rug en heupen los voor je krachttraining.',
+   items:[['wrist-circles',30],['palm-pulses',30],['wrist-flexor',30],['wrist-extensor',30],['arm-circles',30],['shoulder-dislocates',30],['cat-cow',30],['hip-circles',30]]},
+  {id:'r-cooldown', name:'Cooldown na kracht', kind:'stretch', group:'warm', trans:8, desc:'Rustig afbouwen na een krachttraining.',
+   items:[['childs-pose',45],['puppy-pose',45],['doorway-chest',30],['cross-body',30],['hip-flexor',45],['forward-fold',45],['deep-squat',60]]},
+  {id:'r-split', name:'Split 10 minuten', kind:'stretch', group:'body', trans:8, desc:'Liezen en adductoren, richting je side split.',
+   items:[['leg-swings',30],['frog-stretch',60],['butterfly',45],['side-lunge-hold',30],['pancake-lean',60],['straddle-pnf',60],['active-side-split',30],['side-split',30]]},
+  {id:'r-wrists', name:'Polsen en onderarmen', kind:'stretch', group:'body', trans:5, desc:'Voor planche en handstand: polsen sterk en soepel.',
+   items:[['wrist-circles',30],['wrist-flexor',30],['wrist-extensor',30],['palm-pulses',30],['wrist-pushups',30]]},
+  {id:'r-shoulders', name:'Schouders en borst', kind:'stretch', group:'body', trans:8, desc:'Ruimte in je schouders voor handstand en dips.',
+   items:[['arm-circles',30],['shoulder-dislocates',30],['cross-body',30],['thread-needle',30],['puppy-pose',45],['doorway-chest',30],['lying-pec',30]]},
+  {id:'r-back', name:'Rug', kind:'stretch', group:'body', trans:8, desc:'Wervelkolom bewegen en ontspannen.',
+   items:[['cat-cow',30],['childs-pose',45],['cobra',30],['seated-twist',30],['passive-dead-hang',30],['bridge',20]]},
+  {id:'r-hips', name:'Heupen en liezen', kind:'stretch', group:'body', trans:8, desc:'Heupbuigers, billen en liezen open.',
+   items:[['hip-circles',30],['hip-flexor',45],['lizard-pose',45],['figure-four',45],['pigeon-pose',60],['hip-switch',30],['butterfly',45],['frog-stretch',60]]},
+  {id:'r-hamstrings', name:'Hamstrings', kind:'stretch', group:'body', trans:8, desc:'Achterkant van je benen, ook goed voor je pike.',
+   items:[['forward-fold',45],['hamstring-single',45],['pike-fold',60],['half-split',45]]},
+  {id:'r-calves', name:'Kuiten en enkels', kind:'stretch', group:'body', trans:5, desc:'Enkels mobiel voor diepe squats en pistols.',
+   items:[['calf-stretch',30],['ankle-mobility',30],['downward-dog',45],['deep-squat',60]]},
+  {id:'r-full', name:'Volledig lichaam', kind:'stretch', group:'body', trans:8, desc:'Van polsen tot enkels, alles één keer.',
+   items:[['wrist-flexor',30],['arm-circles',30],['doorway-chest',30],['cat-cow',30],['childs-pose',45],['hip-flexor',45],['pigeon-pose',45],['forward-fold',45],['butterfly',45],['pancake-lean',60],['calf-stretch',30],['neck-side',30]]},
+  {id:'r-handstand', name:'Handstand en balans', kind:'skill', group:'skill', trans:30, desc:'Holds tegen de muur en armbalansen.',
+   items:[['wall-handstand',30,3],['chest-to-wall-handstand',20,2],['crow-pose',20,2],['frog-stand',20,2]]},
+  {id:'r-planche', name:'Planche-basis', kind:'skill', group:'skill', trans:40, desc:'Support, lean en tuck voor je planche-pad.',
+   items:[['support-hold',30,2],['planche-lean',20,3],['tuck-planche',8,3]]},
+  {id:'r-core', name:'Core-holds', kind:'skill', group:'skill', trans:30, desc:'Hollow, arch en L-sit voor een sterke romp.',
+   items:[['hollow-body',30,2],['arch-body',30,2],['tuck-lsit',15,3],['plank',45,1]]}
+].map(r => Object.assign(r, {items:r.items.map(([ex, secs, sets]) => ({ex, secs, sets:sets || 1}))}));
+function allRoutines(){ return ROUTINES.concat(D.routines || []); }
+function routineById(id){ return allRoutines().find(r => r.id === id); }
+function itemSides(it){ const e = exInfo(it.ex); return e.m === 'stretch' && e.perSide ? 2 : 1; }
+function routineSeconds(r){
+  let t = 0, n = 0;
+  for(const it of r.items){ const sides = itemSides(it); const sets = it.sets || 1; t += it.secs * sides * sets + (sides === 2 ? 5 * sets : 0); n += sets; }
+  return t + Math.max(0, n - 1) * (r.trans || 0);
+}
+
 function sketchSvg(id){
   const s = SK[id]; if(!s) return '';
   const col = {a:'#7FDDBB', s:'#9BA1A9'};
@@ -318,8 +406,11 @@ function sketchSvg(id){
   const lines = s.l.map(p => { const pts = []; for(let i = 0; i < p.length; i += 2) pts.push(p[i] + ',' + p[i+1]); return `<polyline points="${pts.join(' ')}" fill="none" stroke="#ECEEF1" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`; }).join('');
   const head = `<circle cx="${s.h[0]}" cy="${s.h[1]}" r="7" fill="none" stroke="#ECEEF1" stroke-width="4"/>`;
   const lab = (s.t || []).find(t => t[3] === 'a');
-  const label = lab ? `<text x="10" y="13" fill="${col.a}" font-size="10" font-family="system-ui,sans-serif">${esc(lab[2])}</text>` : '';
-  return `<div class="sketch"><svg viewBox="0 0 166 116" width="100%" role="img" aria-label="Schets van ${esc(exInfo(id).name)}: ${esc(lab ? lab[2] : '')}">${label}<g transform="translate(0,20)">${props}${lines}${head}</g></svg></div>`;
+  const words = lab ? lab[2].split(' ') : []; const rows = [''];
+  for(const w of words){ if((rows[rows.length - 1] + ' ' + w).trim().length > 29 && rows[rows.length - 1]) rows.push(w); else rows[rows.length - 1] = (rows[rows.length - 1] + ' ' + w).trim(); }
+  const extra = (rows.length - 1) * 12;
+  const label = lab ? `<text x="10" y="13" fill="${col.a}" font-size="10" font-family="system-ui,sans-serif">${rows.map((r, i) => `<tspan x="10" dy="${i ? 12 : 0}">${esc(r)}</tspan>`).join('')}</text>` : '';
+  return `<div class="sketch"><svg viewBox="0 0 166 ${116 + extra}" width="100%" role="img" aria-label="Schets van ${esc(exInfo(id).name)}: ${esc(lab ? lab[2] : '')}">${label}<g transform="translate(0,${20 + extra})">${props}${lines}${head}</g></svg></div>`;
 }
 
 /* ============ Opslaglaag ============ */
@@ -465,13 +556,14 @@ async function keepAwake(on){
     if(!on && wakeLock){ await wakeLock.release(); wakeLock = null; }
   }catch(e){}
 }
-document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible' && T) keepAwake(true); });
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible' && (T || R)) keepAwake(true); });
 
 /* ============ UI-staat ============ */
 const UI = {tab:'today', sheet:null, overlay:null, ob:{step:0}, path:'planche', filter:'alle', q:''};
 const ICON = {
   today:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>',
   skills:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="4.5" r="2.5"/><circle cx="12" cy="19.5" r="2.5"/><circle cx="5" cy="12" r="2"/><circle cx="19" cy="12" r="2"/><path d="M12 7v10M7 12h3M14 12h3"/></svg>',
+  routines:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z"/></svg>',
   ex:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>',
   profile:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>'
 };
@@ -482,10 +574,11 @@ function render(){
   if(UI.tab === 'today') body = renderToday();
   else if(UI.tab === 'skills') body = renderSkills();
   else if(UI.tab === 'ex') body = renderExercises();
+  else if(UI.tab === 'routines') body = renderRoutines();
   else body = renderProfile();
   app.innerHTML = `<main class="page">${body}</main>
   <nav class="tabs"><div class="in">
-    ${[['today','Vandaag'],['skills','Skills'],['ex','Oefeningen'],['profile','Profiel']].map(([k,l]) => `<button data-a="tab" data-v="${k}" class="${UI.tab===k?'on':''}" aria-label="${l}">${ICON[k]}<span>${l}</span></button>`).join('')}
+    ${[['today','Vandaag'],['skills','Skills'],['routines','Routines'],['ex','Oefeningen'],['profile','Profiel']].map(([k,l]) => `<button data-a="tab" data-v="${k}" class="${UI.tab===k?'on':''}" aria-label="${l}">${ICON[k]}<span>${l}</span></button>`).join('')}
   </div></nav>`;
   renderLayer();
 }
@@ -493,8 +586,9 @@ function renderLayer(){
   const L = $('#layer');
   if(UI.overlay === 'finish') L.innerHTML = renderFinish();
   else if(UI.overlay === 'saved') L.innerHTML = renderSaved();
+  else if(UI.overlay === 'builder') L.innerHTML = renderBuilder();
   else if(UI.sheet) L.innerHTML = renderSheet();
-  else if(!T) L.innerHTML = '';
+  else if(!T && !R) L.innerHTML = '';
 }
 
 /* ============ Onboarding ============ */
@@ -577,7 +671,9 @@ function renderToday(){
     const min = Math.max(1, Math.round((Date.now() - dr.start)/60000));
     main = `<div class="card accent" style="border-color:${t.color}"><div class="between"><span class="small" style="color:${t.color}">${t.label} bezig</span><span class="small sec">${min} min · ${sets} ${sets===1?'set':'sets'}</span></div>
       <p class="mt4" style="font-size:15px">${dr.exercises.length ? dr.exercises.map(e => esc(exInfo(e.ex).name)).join(', ') : 'Nog niets gelogd.'}</p>
-      <div class="row mt8"><button class="btn ghost" style="flex:1" data-a="tab" data-v="ex">${dr.type === 'stretch' ? 'Stretch kiezen' : 'Oefening kiezen'}</button><button class="btn primary" style="flex:1" data-a="finish">Afronden</button></div></div>`;
+      <div class="row mt8"><button class="btn ghost" style="flex:1" data-a="tab" data-v="ex">${dr.type === 'stretch' ? 'Stretch kiezen' : 'Oefening kiezen'}</button><button class="btn primary" style="flex:1" data-a="finish">Afronden</button></div>
+      ${dr.type !== 'stretch' && !dr.exercises.length ? `<button class="btn ghost block mt8" data-a="routine-start" data-v="r-warmup">Eerst warming-up (${Math.round(routineSeconds(routineById('r-warmup'))/60)} min)</button>` : ''}
+      ${dr.type === 'stretch' ? `<button class="btn ghost block mt8" data-a="tab" data-v="routines">Routine kiezen</button>` : ''}</div>`;
   } else {
     main = `<h2 class="mt4">Wat ga je doen?</h2>
       ${Object.entries(TYPES).map(([k,t]) => `<button class="typebtn" data-a="start-type" data-v="${k}">
@@ -881,6 +977,221 @@ function closeTimer(){
   $('#layer').innerHTML = ''; render();
 }
 
+/* ============ Routines: overzicht ============ */
+function renderRoutines(){
+  const card = r => {
+    const secs = routineSeconds(r);
+    const n = r.items.reduce((a, it) => a + (it.sets || 1), 0);
+    const word = r.kind === 'stretch' ? (n === 1 ? 'stretch' : 'stretches') : (n === 1 ? 'hold' : 'holds');
+    return `<div class="card"><div class="between"><span style="font-weight:600">${esc(r.name)}</span><span class="tag ${r.kind}">${Math.max(1, Math.round(secs / 60))} min</span></div>
+      <div class="small sec mt4">${r.desc ? esc(r.desc) + ' ' : ''}${n} ${word}.</div>
+      <div class="row mt8"><button class="btn primary" style="flex:2;height:46px" data-a="routine-start" data-v="${esc(r.id)}">Start</button><button class="btn ghost" style="flex:1;height:46px" data-a="routine-edit" data-v="${esc(r.id)}">${r.custom ? 'Aanpassen' : 'Kopiëren'}</button></div></div>`;
+  };
+  const mine = D.routines || [];
+  return `<h1>Routines</h1>
+  <p class="small sec">Start een routine en leg je telefoon neer: de timers lopen vanzelf door en de stem noemt steeds de volgende.</p>
+  <h2 class="mt8">Warming-up en cooldown</h2>${ROUTINES.filter(r => r.group === 'warm').map(card).join('')}
+  <h2 class="mt8">Stretchen per spiergroep</h2>${ROUTINES.filter(r => r.group === 'body').map(card).join('')}
+  <h2 class="mt8">Skill-routines</h2>${ROUTINES.filter(r => r.group === 'skill').map(card).join('')}
+  <h2 class="mt8">Mijn routines</h2>
+  ${mine.length ? mine.map(card).join('') : `<div class="empty small" style="padding:12px">Je hebt nog geen eigen routines. Maak er een, of maak een kopie van een routine hierboven en pas die aan.</div>`}
+  <button class="btn ghost block" data-a="routine-new">+ Nieuwe routine</button>`;
+}
+
+/* ============ Routine-bouwer ============ */
+function openBuilder(r){
+  UI.builder = {id:r && r.custom ? r.id : 'u-' + uid(), name:r ? (r.custom ? r.name : r.name + ' (eigen)') : '', kind:r ? r.kind : 'stretch', trans:r ? r.trans : 8,
+    items:r ? r.items.map(it => Object.assign({}, it)) : [], isNew:!(r && r.custom), q:''};
+  UI.picker = false; UI.overlay = 'builder'; renderLayer();
+}
+function renderBuilder(){
+  const b = UI.builder;
+  if(UI.picker){
+    const q = b.q.trim().toLowerCase();
+    const list = Object.values(EX).filter(e => (b.kind === 'stretch' ? e.kind === 'stretch' : e.kind !== 'stretch') && (!q || e.name.toLowerCase().includes(q) || e.body.toLowerCase().includes(q)));
+    return `<div class="overlay"><div class="in" style="gap:12px">
+      <div class="between" style="align-items:center"><h1>${b.kind === 'stretch' ? 'Stretch' : 'Oefening'} toevoegen</h1><button class="iconbtn" data-a="b-picker-close" aria-label="Terug">×</button></div>
+      <input type="search" id="pickSearch" placeholder="Zoek op naam of lichaamsdeel" value="${esc(b.q)}" aria-label="Zoeken">
+      <div class="card" style="padding:2px 16px"><div class="list" id="pickList">${pickListHtml(list)}</div></div>
+    </div></div>`;
+  }
+  const total = routineSeconds(b);
+  return `<div class="overlay"><div class="in" style="gap:12px">
+    <div class="between" style="align-items:center"><h1>${b.isNew ? 'Nieuwe routine' : 'Routine aanpassen'}</h1><button class="iconbtn" data-a="b-close" aria-label="Sluiten">×</button></div>
+    <label class="small sec" for="bName">Naam</label>
+    <input type="text" id="bName" value="${esc(b.name)}" placeholder="${b.kind === 'stretch' ? 'Bijvoorbeeld split na het hardlopen' : 'Bijvoorbeeld handstand-ochtend'}" maxlength="40">
+    <div id="bNameErr" class="small hidden" style="color:var(--warn)">Geef de routine een naam.</div>
+    <div class="between small"><span class="tag ${b.kind}">${b.kind === 'stretch' ? 'Stretch-routine' : 'Skill-routine'}</span><span class="sec">${Math.max(1, Math.round(total / 60))} min in totaal</span></div>
+    <div class="card" style="padding:4px 12px">
+      ${b.items.length ? b.items.map((it, i) => { const e = exInfo(it.ex); const sides = itemSides(it); return `<div class="li" style="gap:8px">
+        <div style="display:flex;flex-direction:column;gap:2px"><button class="iconbtn" style="width:32px;height:28px;font-size:14px" data-a="b-up" data-v="${i}" aria-label="Omhoog">↑</button><button class="iconbtn" style="width:32px;height:28px;font-size:14px" data-a="b-down" data-v="${i}" aria-label="Omlaag">↓</button></div>
+        <div style="flex:1;min-width:0"><div style="font-size:15px">${esc(e.name)}</div><div class="tiny sec">${sides === 2 ? 'per kant' : ''}${b.kind === 'skill' ? (it.sets || 1) + ' × ' : ''}</div>
+          ${b.kind === 'skill' ? `<div class="row mt4" style="gap:6px"><button class="chip" style="min-height:30px;padding:4px 10px" data-a="b-sets" data-v="${i}" data-d="-1" aria-label="Minder sets">−</button><span class="tiny">${it.sets || 1} sets</span><button class="chip" style="min-height:30px;padding:4px 10px" data-a="b-sets" data-v="${i}" data-d="1" aria-label="Meer sets">+</button></div>` : ''}</div>
+        <div class="stepper" style="gap:4px"><button style="width:36px;height:36px" data-a="b-secs" data-v="${i}" data-d="-5" aria-label="Korter">−</button><span class="val" style="min-width:52px;height:36px;font-size:14px">${secsLabel(it.secs)}</span><button style="width:36px;height:36px" data-a="b-secs" data-v="${i}" data-d="5" aria-label="Langer">+</button></div>
+        <button class="iconbtn" style="width:32px;height:32px;font-size:16px" data-a="b-del" data-v="${i}" aria-label="Verwijderen">×</button>
+      </div>`; }).join('') : `<div class="empty small" style="padding:16px">Nog leeg. Voeg hieronder je eerste ${b.kind === 'stretch' ? 'stretch' : 'oefening'} toe.</div>`}
+    </div>
+    <div id="bItemsErr" class="small hidden" style="color:var(--warn)">Voeg minstens één ${b.kind === 'stretch' ? 'stretch' : 'oefening'} toe.</div>
+    <button class="btn ghost block" style="border-style:dashed" data-a="b-picker">+ ${b.kind === 'stretch' ? 'Stretch' : 'Oefening'} toevoegen uit de bibliotheek</button>
+    <label class="field" style="border:0"><span class="small">${b.kind === 'stretch' ? 'Wisseltijd tussen stretches' : 'Rust tussen holds'}</span><div class="stepper"><button data-a="b-trans" data-d="-5" aria-label="Korter">−</button><span class="val">${b.trans} s</span><button data-a="b-trans" data-d="5" aria-label="Langer">+</button></div></label>
+    <div style="margin-top:auto;display:flex;flex-direction:column;gap:8px">
+      <div class="row"><button class="btn ghost" style="flex:1" data-a="b-save">Bewaren</button><button class="btn primary" style="flex:2" data-a="b-save-start">Bewaren en starten</button></div>
+      ${!b.isNew ? `<button class="btn danger block" data-a="b-remove">Routine verwijderen</button>` : ''}
+    </div>
+  </div></div>`;
+}
+function pickListHtml(list){
+  if(!list.length) return `<div class="empty small">Niets gevonden.</div>`;
+  return list.map(e => `<button class="li" data-a="b-add" data-v="${e.id}"><div style="flex:1;min-width:0"><div>${esc(e.name)}</div><div class="tiny sec">${esc(e.body)}${e.kind === 'stretch' ? ' · ' + secsLabel(e.secs) + (e.perSide ? ' per kant' : '') : ''}</div></div><span class="tag">+</span></button>`).join('');
+}
+function builderSave(){
+  const b = UI.builder;
+  b.name = ($('#bName') || {}).value || b.name;
+  let ok = true;
+  if(!b.name.trim()){ $('#bNameErr').classList.remove('hidden'); ok = false; }
+  if(!b.items.length){ $('#bItemsErr').classList.remove('hidden'); ok = false; }
+  if(!ok) return null;
+  const r = {id:b.id, name:b.name.trim(), kind:b.kind, trans:b.trans, items:b.items, custom:true, group:'mine', desc:''};
+  D.routines = (D.routines || []).filter(x => x.id !== r.id).concat([r]); save();
+  return r;
+}
+
+/* ============ Routine-speler ============ */
+let R = null;
+let rtick = null;
+async function startRoutine(id){
+  const r = routineById(id); if(!r) return;
+  const dr = D.draft;
+  if(r.kind === 'stretch' && r.warmup){
+    if(!dr){ const t = await modal('Warming-up voor welke training?', 'De warming-up wordt onderdeel van die training.', [{label:'Krachttraining', value:'kracht', kind:'primary'}, {label:'Skill-training', value:'skill'}, {label:'Annuleren', value:null}]); if(!t) return; newDraft(t); }
+  } else if(r.kind === 'stretch'){
+    if(!dr) newDraft('stretch');
+    else if(dr.type !== 'stretch'){ const go = await modal('Eerst je training afronden', `Je bent bezig met een ${TYPES[dr.type].label.toLowerCase()}. Rond die eerst af, dan start je de routine als stretchtraining.`, [{label:'Training afronden', value:true, kind:'primary'}, {label:'Annuleren', value:false}]); if(go) openFinish(); return; }
+  } else {
+    if(!dr) newDraft('skill');
+    else if(dr.type === 'stretch'){ const go = await modal('Eerst je training afronden', 'Je bent bezig met een stretchtraining. Rond die eerst af, dan start je de skill-routine.', [{label:'Training afronden', value:true, kind:'primary'}, {label:'Annuleren', value:false}]); if(go) openFinish(); return; }
+  }
+  const seq = [];
+  for(const it of r.items){ const sets = it.sets || 1; for(let s = 1; s <= sets; s++) seq.push({ex:it.ex, secs:it.secs, sides:itemSides(it), set:s, sets}); }
+  R = {r, seq, i:0, phase:null, side:1, acc:0, t0:0, running:true, dur:0, spoken:{}, done:0};
+  UI.overlay = null; UI.sheet = null;
+  keepAwake(true); beep(1, 1);
+  rPhase('prep', Math.max(3, D.settings.prep));
+  say(exInfo(seq[0].ex).name);
+}
+function rElapsed(){ return R.acc + (R.running ? (performance.now() - R.t0) / 1000 : 0); }
+function rPhase(ph, dur){
+  R.phase = ph; R.dur = dur; R.acc = 0; R.t0 = performance.now(); R.running = true; R.spoken = {};
+  if(ph === 'work'){ beep(990, 220); buzz(60); if(R.seq[R.i].sides === 2) say(R.side === 1 ? 'links' : 'rechts'); }
+  if(ph === 'switch'){ buzz([150]); say('wissel'); }
+  if(ph === 'trans'){ say(exInfo(R.seq[R.i].ex).name); }
+  drawRoutine();
+  clearInterval(rtick); rtick = setInterval(rTick, 100);
+}
+function rTick(){
+  if(!R || !R.running) return;
+  const left = R.dur - rElapsed();
+  if(R.phase !== 'switch'){
+    for(const n of [3,2,1]) if(left <= n && left > n - 1 && !R.spoken[n]){ R.spoken[n] = true; if(D.settings.voice && R.phase !== 'work') say(['','één','twee','drie'][n]); else beep(700, 120); }
+  }
+  if(left <= 0){ rAdvance(true); return; }
+  setText('#rBig', R.phase === 'work' || R.phase === 'trans' ? mmss(left) : Math.ceil(left));
+  setRing(1 - left / R.dur);
+  setText('#rTotal', mmss(rRemaining()));
+}
+function rRemaining(){
+  let t = Math.max(0, R.dur - rElapsed());
+  const cur = R.seq[R.i];
+  if(R.phase === 'prep' || R.phase === 'trans') t += cur.secs * cur.sides + (cur.sides === 2 ? 5 : 0);
+  if(R.phase === 'work' && cur.sides === 2 && R.side === 1) t += 5 + cur.secs;
+  if(R.phase === 'switch') t += cur.secs;
+  for(let j = R.i + 1; j < R.seq.length; j++){ const s = R.seq[j]; t += (R.r.trans || 0) + s.secs * s.sides + (s.sides === 2 ? 5 : 0); }
+  return t;
+}
+function rLog(partial){
+  const cur = R.seq[R.i];
+  let secs = R.done + (partial ? Math.min(R.dur, rElapsed()) : 0);
+  R.done = 0;
+  if(secs < 5) return;
+  const e = exInfo(cur.ex);
+  addSet(cur.ex, e.m === 'stretch' ? {hold:Math.round(cur.sides === 2 ? secs / 2 : secs), sides:cur.sides, source:'routine'} : {hold:Math.round(secs * 10) / 10, source:'routine'});
+}
+function rNext(){
+  R.side = 1;
+  if(R.i >= R.seq.length - 1){ rFinish(); return; }
+  R.i++;
+  if(R.r.trans > 0) rPhase('trans', R.r.trans); else rPhase('work', R.seq[R.i].secs);
+}
+function rAdvance(natural){
+  const cur = R.seq[R.i];
+  if(R.phase === 'prep' || R.phase === 'trans'){ rPhase('work', cur.secs); return; }
+  if(R.phase === 'switch'){ R.side = 2; rPhase('work', cur.secs); return; }
+  if(R.phase === 'work'){
+    R.done += natural ? R.dur : Math.min(R.dur, rElapsed());
+    if(cur.sides === 2 && R.side === 1 && natural){ rPhase('switch', 5); return; }
+    rLog(false);
+    if(exInfo(cur.ex).m !== 'stretch' && natural){ buzz([200,100,200]); }
+    rNext();
+  }
+}
+function rFinish(){
+  clearInterval(rtick); R.phase = 'done'; R.running = false;
+  buzz([300,100,300]); beep(1320, 300); say('klaar');
+  drawRoutine();
+}
+function drawRoutine(){
+  const cur = R.seq[R.i]; const e = exInfo(cur.ex);
+  const segs = R.seq.map((s, j) => `<i style="flex:${s.secs * s.sides};height:6px;border-radius:3px;background:${j < R.i || R.phase === 'done' ? 'var(--accent)' : (j === R.i ? 'var(--accent-text)' : 'var(--line)')}"></i>`).join('');
+  const color = R.r.kind === 'stretch' ? 'var(--purple)' : 'var(--accent)';
+  const ring = (big, sub, col) => `<svg width="240" height="240" viewBox="0 0 280 280" role="img" aria-label="Timer">
+    <circle cx="140" cy="140" r="122" fill="none" stroke="#1F232A" stroke-width="16"/>
+    <circle id="tRing" cx="140" cy="140" r="122" fill="none" stroke="${col}" stroke-width="16" stroke-linecap="round" stroke-dasharray="767" stroke-dashoffset="767" transform="rotate(-90 140 140)"/>
+    <text id="rBig" x="140" y="158" text-anchor="middle" fill="#ECEEF1" font-size="72" font-weight="700">${big}</text>
+    <text x="140" y="194" text-anchor="middle" fill="#9BA1A9" font-size="16">${sub}</text></svg>`;
+  let main = '', label = '', buttons = '';
+  const setTxt = cur.sets > 1 ? ` · set ${cur.set} van ${cur.sets}` : '';
+  if(R.phase === 'done'){
+    const n = D.draft ? D.draft.exercises.reduce((a, x) => a + x.sets.length, 0) : 0;
+    main = `<div style="text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center">
+      <div style="width:96px;height:96px;border-radius:50%;background:${R.r.kind === 'stretch' ? '#251F45' : 'var(--accent-soft)'};border:3px solid ${color};display:flex;align-items:center;justify-content:center;font-size:40px;color:var(--text)">✓</div>
+      <h2>${esc(R.r.name)} klaar</h2><p class="sec small">${n} ${n === 1 ? 'onderdeel' : 'onderdelen'} gelogd in je training.</p></div>`;
+    buttons = `<button class="btn big primary" data-a="r-finish">Training afronden</button><button class="btn ghost block mt8" style="height:60px" data-a="r-close">Later afronden</button>`;
+    label = 'Klaar';
+  } else {
+    if(R.phase === 'trans' || R.phase === 'prep'){
+      label = R.phase === 'prep' ? 'Klaar maken' : (R.r.kind === 'stretch' ? 'Wissel' : 'Rust');
+      main = `<div class="small sec">Volgende</div><div style="font-size:22px;font-weight:700;margin:2px 0 8px;text-align:center">${esc(e.name)}${setTxt}</div>
+        <div style="width:100%;max-width:340px">${sketchSvg(cur.ex)}</div>
+        <div class="mt8">${ring(R.phase === 'prep' ? Math.ceil(R.dur) : mmss(R.dur), R.phase === 'prep' ? 'in positie komen' : 'tot de volgende', '#9BA1A9').replace('width="240" height="240"', 'width="150" height="150"')}</div>`;
+    } else if(R.phase === 'switch'){
+      label = 'Wissel van kant';
+      main = `<div style="font-size:22px;font-weight:700;margin-bottom:8px;text-align:center">${esc(e.name)}</div>${ring('5', 'andere kant', '#9BA1A9')}`;
+    } else {
+      label = cur.sides === 2 ? (R.side === 1 ? 'Kant 1 van 2' : 'Kant 2 van 2') : (e.m === 'stretch' ? 'Stretch' : 'Hold');
+      main = `<div style="font-size:22px;font-weight:700;text-align:center">${esc(e.name)}${setTxt}</div>
+        <div class="small sec" style="text-align:center;margin:2px 0 6px">${esc(e.cues || '')}</div>
+        ${ring(mmss(R.dur), e.m === 'stretch' ? 'rustig ademen' : 'vasthouden', color)}`;
+    }
+    const pauseLbl = R.running ? 'Pauze' : 'Verder';
+    buttons = `<button class="btn big primary" ${R.r.kind === 'stretch' ? 'style="background:var(--purple);color:#1A1440"' : ''} data-a="r-pause">${pauseLbl}</button>
+      <div class="grid3 mt8"><button class="btn ghost" style="height:56px;padding:0" data-a="r-prev">Vorige</button><button class="btn ghost" style="height:56px;padding:0" data-a="r-skip">${R.phase === 'work' ? (e.m !== 'stretch' ? 'Los, verder' : 'Overslaan') : 'Nu starten'}</button><button class="btn ghost" style="height:56px;padding:0" data-a="r-stop">Stoppen</button></div>`;
+  }
+  $('#layer').innerHTML = `<div class="overlay"><div class="in">
+    <div class="between" style="align-items:center"><button class="iconbtn" data-a="r-stop" aria-label="Stoppen">‹</button>
+      <div style="text-align:center"><div style="font-weight:600">${esc(R.r.name)}</div><div class="small sec">${label} · nog <span id="rTotal">${mmss(R.phase === 'done' ? 0 : rRemaining())}</span></div></div><div style="width:44px"></div></div>
+    <div class="row mt8" style="gap:3px">${segs}</div>
+    <div class="ring-wrap" style="min-height:320px">${main}</div>
+    <div>${buttons}</div>
+    <div class="tiny sec" style="text-align:center;margin-top:10px">${R.i + 1} van ${R.seq.length} · stem ${D.settings.voice ? 'aan' : 'uit'}</div>
+  </div></div>`;
+  if(R.phase !== 'done') setRing(1 - Math.max(0, R.dur - rElapsed()) / R.dur);
+}
+function closeRoutine(){
+  clearInterval(rtick); rtick = null; R = null; keepAwake(false);
+  if('speechSynthesis' in window) speechSynthesis.cancel();
+  $('#layer').innerHTML = ''; render();
+}
+
 /* ============ Afronden ============ */
 function renderFinish(){
   const dr = D.draft; const f = UI.fin; const t = TYPES[dr.type];
@@ -947,6 +1258,7 @@ function renderSaved(){
     ${s.prs.length ? `<div class="card gold">${s.prs.map(p => { const m = exInfo(p.ex).m; return `<div class="between"><span style="font-weight:600">Nieuw PR · ${esc(exInfo(p.ex).name)}</span><span>${fmtVal(p.value, m)}</span></div>`; }).join('')}</div>` : ''}
     <div class="card"><div class="small">${days === null ? 'Je hebt nog geen back-up gemaakt.' : 'Laatste back-up ' + days + (days===1?' dag':' dagen') + ' geleden.'}</div>
       <button class="btn primary block mt8" data-a="export">Back-up maken</button></div>
+    ${s.type === 'kracht' ? `<button class="btn ghost block" data-a="routine-start" data-v="r-cooldown">Cooldown starten (${Math.round(routineSeconds(routineById('r-cooldown'))/60)} min)</button>` : ''}
     <button class="btn ghost block" data-a="saved-close">Klaar</button>
   </div></div>`;
 }
@@ -984,7 +1296,7 @@ function renderProfile(){
     <button class="btn ghost block" data-a="demo">Demo-data laden</button>
     <button class="btn danger block" data-a="wipe">Alles wissen</button>
   </div>
-  <p class="tiny sec" style="text-align:center;margin-top:8px">Kalos · fase 2 · ${Object.keys(EX).length} oefeningen · dataformaat v${SCHEMA}</p>`;
+  <p class="tiny sec" style="text-align:center;margin-top:8px">Kalos · fase 3 · ${Object.keys(EX).length} oefeningen · dataformaat v${SCHEMA}</p>`;
 }
 
 /* ============ Export / import / demo ============ */
@@ -1107,11 +1419,40 @@ document.addEventListener('click', async ev => {
       if(ok){ D = demoData(); save(); UI.tab = 'today'; render(); toast('Demo-data geladen'); } break; }
     case 'wipe': { const ok = await modal('Alles wissen?', 'Al je trainingen, instellingen en je startniveau worden van deze telefoon verwijderd. Dit kun je niet ongedaan maken.', [{label:'Alles wissen', value:true, kind:'danger'}, {label:'Annuleren', value:false}]);
       if(ok){ D = defaults(); save(); UI.ob.step = 0; render(); } break; }
+    case 'routine-start': UI.overlay = null; await startRoutine(v); break;
+    case 'routine-edit': openBuilder(routineById(v)); break;
+    case 'routine-new': { const k = await modal('Nieuwe routine', 'Wat voor routine wil je maken?', [{label:'Stretch-routine', value:'stretch', kind:'primary'}, {label:'Skill-routine', value:'skill'}, {label:'Annuleren', value:null}]);
+      if(k){ openBuilder(null); UI.builder.kind = k; UI.builder.trans = k === 'stretch' ? 8 : 30; renderLayer(); } break; }
+    case 'b-close': UI.overlay = null; render(); break;
+    case 'b-picker': UI.builder.name = ($('#bName')||{}).value || UI.builder.name; UI.picker = true; UI.builder.q = ''; renderLayer(); break;
+    case 'b-picker-close': UI.picker = false; renderLayer(); break;
+    case 'b-add': { const e = exInfo(v); const pi = pathOf(v); UI.builder.items.push({ex:v, secs: e.kind === 'stretch' ? (e.secs || 30) : (pi && e.m === 'hold' ? pi.target : 20), sets: UI.builder.kind === 'skill' ? 2 : 1}); UI.picker = false; renderLayer(); break; }
+    case 'b-up': case 'b-down': { UI.builder.name = ($('#bName')||{}).value || UI.builder.name; const i = Number(v), j = a === 'b-up' ? i - 1 : i + 1, it = UI.builder.items; if(j >= 0 && j < it.length){ [it[i], it[j]] = [it[j], it[i]]; } renderLayer(); break; }
+    case 'b-del': UI.builder.name = ($('#bName')||{}).value || UI.builder.name; UI.builder.items.splice(Number(v), 1); renderLayer(); break;
+    case 'b-secs': { UI.builder.name = ($('#bName')||{}).value || UI.builder.name; const it = UI.builder.items[Number(v)]; it.secs = Math.min(600, Math.max(5, it.secs + Number(el.dataset.d))); renderLayer(); break; }
+    case 'b-sets': { UI.builder.name = ($('#bName')||{}).value || UI.builder.name; const it = UI.builder.items[Number(v)]; it.sets = Math.min(10, Math.max(1, (it.sets || 1) + Number(el.dataset.d))); renderLayer(); break; }
+    case 'b-trans': UI.builder.name = ($('#bName')||{}).value || UI.builder.name; UI.builder.trans = Math.min(180, Math.max(0, UI.builder.trans + Number(el.dataset.d))); renderLayer(); break;
+    case 'b-save': { const r = builderSave(); if(r){ UI.overlay = null; UI.tab = 'routines'; render(); toast('Routine bewaard'); } break; }
+    case 'b-save-start': { const r = builderSave(); if(r){ UI.overlay = null; render(); await startRoutine(r.id); } break; }
+    case 'b-remove': { const ok = await modal('Routine verwijderen?', 'Je trainingen blijven bewaard, alleen deze routine verdwijnt.', [{label:'Verwijderen', value:true, kind:'danger'}, {label:'Annuleren', value:false}]);
+      if(ok){ D.routines = D.routines.filter(x => x.id !== UI.builder.id); save(); UI.overlay = null; render(); } break; }
+    case 'r-pause': if(R.running){ R.acc = rElapsed(); R.running = false; } else { R.t0 = performance.now(); R.running = true; } drawRoutine(); break;
+    case 'r-skip': if(R.phase === 'work') rAdvance(false); else if(R.phase === 'switch'){ R.side = 2; rPhase('work', R.seq[R.i].secs); } else rPhase('work', R.seq[R.i].secs); break;
+    case 'r-prev': { R.done = 0; R.side = 1; if(!(R.phase === 'work' && rElapsed() > 3)) R.i = Math.max(0, R.i - 1); rPhase('prep', 3); say(exInfo(R.seq[R.i].ex).name); break; }
+    case 'r-stop': { if(R.phase === 'done'){ closeRoutine(); break; } const wasRunning = R.running; if(R.running){ R.acc = rElapsed(); R.running = false; }
+      const ok = await modal('Routine stoppen?', 'Wat je al gedaan hebt, blijft in je training staan.', [{label:'Stoppen', value:true, kind:'danger'}, {label:'Doorgaan', value:false, kind:'primary'}]);
+      if(ok){ if(R.phase === 'work') rLog(true); closeRoutine(); } else if(wasRunning){ R.t0 = performance.now(); R.running = true; } break; }
+    case 'r-finish': closeRoutine(); openFinish(); break;
+    case 'r-close': closeRoutine(); UI.tab = 'today'; render(); break;
     case 'install': if(installPrompt){ installPrompt.prompt(); await installPrompt.userChoice.catch(()=>{}); installPrompt = null; render(); } break;
   }
 });
 document.addEventListener('input', ev => {
   if(ev.target.id === 'exSearch'){ UI.q = ev.target.value; const L = $('#exList'); if(L) L.innerHTML = exListHtml(); }
+  if(ev.target.id === 'pickSearch'){ const b = UI.builder; b.q = ev.target.value; const q = b.q.trim().toLowerCase();
+    const list = Object.values(EX).filter(e => (b.kind === 'stretch' ? e.kind === 'stretch' : e.kind !== 'stretch') && (!q || e.name.toLowerCase().includes(q) || e.body.toLowerCase().includes(q)));
+    $('#pickList').innerHTML = pickListHtml(list); }
+  if(ev.target.id === 'bName'){ UI.builder.name = ev.target.value; $('#bNameErr').classList.add('hidden'); }
 });
 $('#importFile').addEventListener('change', e => { const f = e.target.files[0]; if(f) doImport(f); e.target.value = ''; });
 
