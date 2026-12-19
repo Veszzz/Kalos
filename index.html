@@ -594,6 +594,7 @@ function renderSaved(){
 
 /* ============ Profiel ============ */
 let installPrompt = null;
+const isInstalled = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; if(UI.tab === 'profile') render(); });
 function renderProfile(){
   const st = D.settings;
@@ -604,7 +605,11 @@ function renderProfile(){
     <div class="card kpi" style="padding:12px"><div class="l">Sets</div><div class="v">${D.sessions.reduce((a,s) => a + s.exercises.reduce((b,e) => b + e.sets.length, 0), 0)}</div></div>
     <div class="card kpi" style="padding:12px"><div class="l">PR's</div><div class="v">${D.sessions.reduce((a,s) => a + (s.prs ? s.prs.length : 0), 0)}</div></div>
   </div>
-  ${installPrompt ? `<button class="btn primary block" data-a="install">Kalos installeren op je telefoon</button>` : ''}
+  ${installPrompt ? `<button class="btn primary block" data-a="install">Kalos installeren op je telefoon</button>` : (isInstalled() ? '' : `<div class="card"><div style="font-weight:600">Kalos installeren</div>
+    <ol class="small sec" style="margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px">
+      <li>Open deze pagina in Chrome zelf, niet in een andere app.</li>
+      <li>Tik rechtsboven op ⋮.</li>
+      <li>Kies "App installeren" of "Toevoegen aan startscherm" en daarna "Installeren".</li></ol></div>`)}
   <h2 class="mt8">Instellingen</h2>
   <div class="card">${settingsFields(st)}</div>
   <button class="btn ghost block" data-a="redo-onboarding">Startniveau opnieuw instellen</button>
