@@ -25,7 +25,7 @@ Je trainingsdata staat alleen op je telefoon (in de browseropslag), niet in deze
 
 ## Status
 
-Fase 6 (uitbreiden): onder Skills → + Paden kies je zelf welke paden je volgt. Naast Planche, Side Split, HSPU en Muscle-up zijn er Front Lever, Back Lever, Handstand, L-sit en V-sit, Dragon Flag, One-arm Push-up, Pistol Squat en Front Split. Verbergen bewaart je voortgang; bij een nieuw pad geef je je startniveau op.
+Fase 6 (uitbreiden): onder Skills → + Paden kies je zelf welke paden je volgt. Naast Planche, Side Split, HSPU en Muscle-up zijn er Front Lever, Back Lever, Handstand, L-sit en V-sit, Dragon Flag, One-arm Push-up, Pistol Squat en Front Split. Verbergen bewaart je voortgang; bij een nieuw pad geef je je startniveau op. Per pad kies je hoofddoel, bijdoel of volgen; de coach houdt daar rekening mee. Alle oefeningen hebben een schets.
 
 Fase 5: coach op Vandaag (soort training en inhoud op basis van je week, klachten en prioriteit; aanpasbaar; checklist tijdens de training), levels en 15 badges.
 

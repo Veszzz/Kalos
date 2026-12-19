@@ -276,6 +276,9 @@ const PATHS = [
   {id:'frontsplit',name:'Front Split',steps:[['pike-fold',60],['half-split',60],['front-split',30]],support:['hip-flexor','couch-stretch','hamstring-single']}
 ];
 const DEFAULT_PATHS = ['planche','split','hspu','muscleup'];
+const PRIO = [['hoofd','Hoofddoel'],['bij','Bijdoel'],['volg','Volgen']];
+function prioOf(id){ if(id === 'planche') return 'hoofd'; return (D.pathPrio && D.pathPrio[id]) || (id === 'split' ? 'hoofd' : 'bij'); }
+function isMain(p){ return prioOf(p.id) === 'hoofd'; }
 function visPaths(){ return PATHS.filter(p => p.id === 'planche' || D.paths.includes(p.id)); }
 const TYPES = {
   kracht:{label:'Krachttraining', short:'kracht', kinds:['kracht','skill'], color:'#5AA9FF', soft:'#16273D', ink:'#9CCBFF', letter:'K', desc:'Calisthenics met reps, holds en rust'},
@@ -308,6 +311,44 @@ const SK = {
   'straight-bar-dip':{l:[[80,52,88,32],[88,32,84,72,86,94]],h:[94,22],f:'bar2',t:[[16,22,'leun over de stang','a']]},
   'banded-mu':{l:[[80,52,88,32],[88,32,84,72,86,94]],h:[94,22],f:'bar2band',t:[[16,22,'band helpt bij de transitie','a']]},
   'strict-mu':{l:[[80,52,88,32],[88,32,84,72,86,94]],h:[94,22],f:'bar2',t:[[16,22,'polsen snel over de stang','a']]},
+  'push-up':{l:[[30,88,116,70],[116,70,116,88]],h:[128,64],f:'floor',t:[[16,22,'lichaam als een plank, ellebogen op 45 graden','a']]},
+  'decline-pushup':{l:[[136,60,50,76],[50,76,50,88]],h:[38,72],f:'box',t:[[16,22,'voeten hoog, romp strak','a']]},
+  'ring-pushup':{l:[[30,88,114,64],[114,64,118,80],[118,80,118,6]],h:[126,58],f:'floor',t:[[16,22,'ringen stil, bovenin naar buiten draaien','a']]},
+  'dip':{l:[[90,52,90,26],[90,26,92,60],[92,60,80,78,94,86]],h:[90,16],f:'bar2',t:[[16,22,'schouders omlaag, rustig zakken','a']]},
+  'ring-dip':{l:[[78,6,78,52],[78,52,86,26],[86,26,90,60],[90,60,80,78,92,86]],h:[88,16],f:'',t:[[16,22,'ringen tegen je lijf, bovenin op slot','a']]},
+  'korean-dip':{l:[[100,52,84,40],[84,40,78,72,70,90]],h:[82,28],f:'bar2',t:[[16,22,'stang achter je, borst vooruit','a']]},
+  'scapula-pushup':{l:[[30,88,116,70],[116,70,116,88]],h:[128,64],f:'floor',t:[[16,22,'armen gestrekt, alleen je schouderbladen bewegen','a']]},
+  'ring-support':{l:[[40,6,40,60],[40,60,46,32],[46,32,48,64],[48,64,50,94]],h:[50,22],f:'',t:[[16,22,'armen op slot, ringen naar buiten','a']]},
+  'frog-stand':{l:[[80,88,80,68],[64,66,96,60,90,72,104,76]],h:[56,70],f:'floor',t:[[16,22,'knieën tegen je ellebogen','a']]},
+  'pppu':{l:[[30,84,124,64],[124,64,110,74]],h:[136,60],f:'blocks',t:[[16,22,'handen bij je heupen, schouders voor je handen','a']]},
+  'tuck-negatives':{l:[[76,60,108,44,128,62],[80,62,100,88],[90,88,110,88],[128,62,100,74,126,80]],h:[64,54],f:'floor',t:[[16,22,'langzaam van support naar tuck','a']]},
+  'tuck-planche-pushup':{l:[[76,70,108,56,128,72],[80,72,94,80,100,88],[90,88,110,88],[128,72,100,82,126,86]],h:[64,66],f:'floor',t:[[16,22,'blijf in tuck, borst naar je handen','a']]},
+  'scapula-pullup':{l:[[86,20,86,42],[86,42,86,74,86,96]],h:[76,34],f:'bar',t:[[16,52,'alleen je schouderbladen omlaag','a']]},
+  'dead-hang':{l:[[86,20,86,42],[86,42,86,74,86,96]],h:[76,34],f:'bar',t:[[16,52,'actieve schouders, ontspannen hangen','a']]},
+  'false-grip-hang':{l:[[86,6,86,20],[86,20,86,42],[86,42,86,74,86,96]],h:[76,34],f:'',t:[[16,52,'pols over de ring','a']]},
+  'australian-row':{l:[[146,88,86,66],[86,66,90,52]],h:[74,68],f:'bar2',t:[[16,22,'lichaam recht, borst naar de stang','a']]},
+  'negative-pullup':{l:[[80,20,70,32,80,42],[80,42,82,74,82,94]],h:[84,30],f:'bar',t:[[16,52,'zak in 3 tot 5 seconden','a']]},
+  'chin-up':{l:[[80,20,70,32,80,42],[80,42,82,74,82,94]],h:[84,30],f:'bar',t:[[16,52,'handpalmen naar je toe','a']]},
+  'lsit-pullup':{l:[[80,20,70,32,80,42],[80,42,82,74,120,74]],h:[84,30],f:'bar',t:[[16,52,'benen gestrekt vooruit','a']]},
+  'archer-pullup':{l:[[50,20,58,40,66,46],[120,20,84,46],[66,46,84,46],[75,46,75,80],[75,80,71,98],[75,80,79,98]],h:[66,32],f:'bar',t:[[16,60,'trek naar één hand, andere arm gestrekt','a']]},
+  'typewriter-pullup':{l:[[50,20,62,34,72,44],[120,20,108,34,96,44],[72,44,96,44],[84,44,84,80],[84,80,80,98],[84,80,88,98]],h:[84,32],f:'bar',t:[[16,60,'bovenin van hand naar hand','a']]},
+  'jumping-mu':{l:[[80,52,88,32],[88,32,84,72,86,94]],h:[94,22],f:'bar2',t:[[16,22,'spring en oefen de transitie','a']]},
+  'ring-mu':{l:[[80,6,80,52],[80,52,88,32],[88,32,84,72,86,94]],h:[94,22],f:'',t:[[16,22,'valse grip, ringen dicht bij je lijf','a']]},
+  'plank':{l:[[30,88,116,72],[116,72,116,88,136,88]],h:[128,66],f:'floor',t:[[16,22,'ellebogen onder je schouders, billen aan','a']]},
+  'side-plank':{l:[[30,88,116,62],[116,62,116,88],[116,62,116,30]],h:[128,56],f:'floor',t:[[16,22,'heupen hoog, lichaam in één lijn','a']]},
+  'arch-body':{l:[[140,70,90,86,50,80,20,70]],h:[52,70],f:'floor',t:[[16,22,'borst en benen los, billen aan','a']]},
+  'pike-compression':{l:[[56,86,58,52],[58,56,90,88],[56,86,136,78]],h:[60,42],f:'floor',t:[[16,22,'til je gestrekte benen op','a']]},
+  'hanging-knee-raise':{l:[[86,20,86,40,86,68,110,64,108,86]],h:[76,34],f:'bar',t:[[16,52,'knieën naar je borst, niet zwaaien','a']]},
+  'ab-wheel':{l:[[24,88,40,88,60,76,110,70,130,86]],h:[120,62],f:'floor',t:[[16,22,'rug rond, niet doorzakken','a']]},
+  'windshield-wipers':{l:[[86,20,86,44],[86,44,90,62],[90,62,130,34]],h:[78,34],f:'bar',t:[[16,52,'benen omhoog, van links naar rechts','a']]},
+  'bodyweight-squat':{l:[[92,90,108,70,80,72],[80,72,94,40],[94,46,124,48]],h:[96,30],f:'floor',t:[[16,22,'hielen op de vloer','a']]},
+  'jump-squat':{l:[[80,80,88,56],[96,80,88,56],[88,56,88,26],[88,30,72,46],[88,30,104,46]],h:[88,16],f:'floor',t:[[16,22,'zacht landen, direct weer zakken','a']]},
+  'wall-sit':{l:[[96,40,96,68],[96,68,68,68],[68,68,68,90]],h:[96,30],f:'wall',t:[[16,22,'knieën op 90 graden, rug tegen de muur','a']]},
+  'bulgarian-split-squat':{l:[[66,90,66,70,84,66],[84,66,108,82,130,60],[84,66,86,34]],h:[86,24],f:'box',t:[[16,22,'achterste voet op de bank','a']]},
+  'glute-bridge':{l:[[30,88,80,66,104,62,106,90],[80,66,140,46]],h:[22,82],f:'floor',t:[[16,22,'duw door je hiel, heupen recht','a']]},
+  'calf-raise':{l:[[84,84,88,58],[80,90,84,84],[88,58,88,30],[88,34,74,50]],h:[88,20],f:'floor',t:[[16,22,'volledig omhoog, langzaam terug','a']]},
+  'sissy-squat':{l:[[90,90,112,70,80,40],[86,46,110,48]],h:[74,30],f:'floor',t:[[16,22,'knieën naar voren, lichaam recht','a']]},
+  'nordic-curl':{l:[[30,88,60,88],[60,88,116,50]],h:[124,44],f:'floor',t:[[16,22,'heupen gestrekt, zo langzaam mogelijk','a']]},
   'tuck-front-lever':{l:[[86,20,72,50],[72,50,104,52,88,40,104,34]],h:[60,54],f:'bar',t:[[16,22,'armen gestrekt, knieën naar je borst','a']]},
   'adv-tuck-front-lever':{l:[[86,20,72,50],[72,50,112,52],[112,52,112,34,132,34]],h:[60,54],f:'bar',t:[[16,22,'rug plat, heupen gestrekt','a']]},
   'straddle-front-lever':{l:[[86,20,72,50],[72,50,150,52]],h:[60,54],f:'bar',t:[[16,22,'benen wijd, lichaam horizontaal','a']]},
@@ -455,7 +496,7 @@ const SCHEMA = 4;
 function defaults(){
   return {schemaVersion:SCHEMA,
     settings:{rest:60,prep:5,voice:true,vibrate:true,shortPerWeek:3},
-    startLevels:{}, paths:DEFAULT_PATHS.slice(), avoid:[], favorites:DEFAULT_FAVS.slice(), customExercises:[], routines:[], sessions:[], draft:null,
+    startLevels:{}, paths:DEFAULT_PATHS.slice(), pathPrio:{}, avoid:[], favorites:DEFAULT_FAVS.slice(), customExercises:[], routines:[], sessions:[], draft:null,
     meta:{createdAt:new Date().toISOString(),lastBackup:null,onboarded:false}};
 }
 function migrate(d){
@@ -479,6 +520,7 @@ function migrate(d){
   if(!Array.isArray(out.paths)) out.paths = DEFAULT_PATHS.slice();
   out.paths = out.paths.filter(id => PATHS.some(p => p.id === id));
   if(!out.paths.includes('planche')) out.paths.unshift('planche');
+  if(!out.pathPrio || typeof out.pathPrio !== 'object') out.pathPrio = {};
   out.schemaVersion = SCHEMA;
   return out;
 }
@@ -670,8 +712,8 @@ function obPathCard(p){
   const cur = p.steps[L.mastered + 1];
   const curEx = cur ? cur[0] : null;
   const m = curEx ? exInfo(curEx).m : 'hold';
-  return `<div class="card ${p.star?'accent':''}">
-    <div class="between"><h2>${p.star?'★ ':''}${esc(p.name)}</h2><span class="small" style="color:var(--accent-text)">${L.mastered<0?'Nog niets beheerst':esc(exInfo(p.steps[L.mastered][0]).name)}</span></div>
+  return `<div class="card ${isMain(p)?'accent':''}">
+    <div class="between"><h2>${isMain(p)?'★ ':''}${esc(p.name)}</h2><span class="small" style="color:var(--accent-text)">${L.mastered<0?'Nog niets beheerst':esc(exInfo(p.steps[L.mastered][0]).name)}</span></div>
     <div class="chips mt8">
       <button class="chip ${L.mastered<0?'on':''}" data-a="ob-level" data-p="${p.id}" data-v="-1">Nog geen</button>
       ${p.steps.map((st,i) => `<button class="chip ${i===L.mastered?'on':(i<L.mastered?'done':'')}" data-a="ob-level" data-p="${p.id}" data-v="${i}">${esc(exInfo(st[0]).name)}</button>`).join('')}
@@ -763,7 +805,7 @@ function renderSkills(){
   const supports = p.support;
   const nodes = st.map((r, i) => ({r, i})).reverse();
   return `<div class="between" style="align-items:center"><h1>Skills</h1><button class="btn ghost" style="height:40px;padding:0 12px;font-size:14px" data-a="tab" data-v="ex">Bibliotheek</button></div>
-  <div class="chips">${vp.map(x => `<button class="chip ${x.id===p.id?'on':''}" data-a="path" data-v="${x.id}">${x.star?'★ ':''}${esc(x.name)}</button>`).join('')}<button class="chip" style="border-style:dashed" data-a="paths-open">+ Paden</button></div>
+  <div class="chips">${vp.map(x => `<button class="chip ${x.id===p.id?'on':''}" data-a="path" data-v="${x.id}">${isMain(x)?'★ ':''}${esc(x.name)}</button>`).join('')}<button class="chip" style="border-style:dashed" data-a="paths-open">+ Paden</button></div>
   <div class="between small sec"><span>${done} van ${p.steps.length} stappen behaald</span>${cur ? `<span>Nu: ${esc(exInfo(cur.exId).name)}</span>` : `<span style="color:var(--gold-text)">Pad voltooid</span>`}</div>
   <div class="tree mt4"><div class="vline"></div>
   ${nodes.map(({r, i}) => treeNode(p, r, i, supports)).join('')}
@@ -797,13 +839,15 @@ function renderPaths(){
   return `<div class="overlay"><div class="in" style="gap:12px">
     <div class="between" style="align-items:center"><h1>Paden</h1><button class="iconbtn" data-a="paths-close" aria-label="Sluiten">×</button></div>
     <p class="small sec">Zet een pad aan om het onder Skills te zien. Verberg je een pad, dan blijven je trainingen, records en XP bewaard.</p>
+    <p class="small sec">Hoofddoel: de coach stelt het vaker voor. Bijdoel: om de beurt. Volgen: je houdt je voortgang bij, maar de coach stelt het niet voor.</p>
     ${PATHS.map(p => { const on = p.id === 'planche' || D.paths.includes(p.id);
       const st = pathState(p); const done = st.filter(r => r.status === 'done' || r.status === 'redo').length;
       return `<div class="card" style="${on ? '' : 'opacity:.85'}"><div class="between" style="align-items:center;gap:12px">
-        <div style="flex:1;min-width:0"><div style="font-weight:600">${p.star ? '★ ' : ''}${esc(p.name)}</div>
+        <div style="flex:1;min-width:0"><div style="font-weight:600">${isMain(p) ? '★ ' : ''}${esc(p.name)}</div>
         <div class="tiny sec mt4">${p.steps.map(x => esc(exInfo(x[0]).name)).join(' → ')}</div>
         ${done ? `<div class="tiny mt4" style="color:var(--gold-text)">${done} van ${p.steps.length} stappen behaald</div>` : ''}</div>
         ${p.id === 'planche' ? '<span class="tag gold">Hoofddoel</span>' : `<span class="switch ${on ? 'on' : ''}" role="switch" aria-checked="${on}" aria-label="${esc(p.name)} tonen" data-a="path-toggle" data-v="${p.id}"></span>`}</div>
+        ${on && p.id !== 'planche' ? `<div class="chips mt8">${PRIO.map(([k, l]) => `<button class="chip ${prioOf(p.id) === k ? 'on' : ''}" data-a="path-prio" data-p="${p.id}" data-v="${k}">${l}</button>`).join('')}</div>` : ''}
         ${on ? `<button class="btn ghost block mt8" style="height:40px;font-size:14px" data-a="path-level" data-v="${p.id}">Startniveau aanpassen</button>` : ''}</div>`; }).join('')}
   </div></div>`;
 }
@@ -1551,11 +1595,11 @@ function krachtPlan(c, why){
   const blocked = blockedByComplaints(c);
   const items = [];
   const pl = pathFocus('planche', c, blocked); if(pl) items.push(pl);
-  const pool = visPaths().filter(p => p.str);
-  const ago = p => { const d = lastDoneDays(p.steps.map(s => s[0])); return d === null ? 1e9 : d; };
+  const pool = visPaths().filter(p => p.str && prioOf(p.id) !== 'volg');
+  const ago = p => { const d = lastDoneDays(p.steps.map(s => s[0])); return (d === null ? 1e6 : d) * (isMain(p) ? 2 : 1); };
   const second = pool.slice().sort((a, b) => ago(b) - ago(a))[0] || null;
   if(second){ const sec = pathFocus(second.id, c, blocked); if(sec) items.push(sec); }
-  if(pool.length > 1) why.push('Daarnaast ' + second.name + ': dat pad heb je het langst niet getraind.');
+  if(pool.length > 1) why.push('Daarnaast ' + second.name + (isMain(second) ? ', een hoofddoel dat aan de beurt is.' : ': dat pad is het langst geleden.'));
   const supPool = PATHS[0].support.concat(second ? second.support : [], ['pullup','hollow-body','lsit']);
   const used = new Set(items.map(i => i.ex));
   const sup = [...new Set(supPool)].filter(id => !used.has(id) && !blocked.has(id) && !isAvoid(id) && exInfo(id).kind !== 'stretch').sort((a, b) => isFav(b) - isFav(a));
@@ -1566,8 +1610,9 @@ function krachtPlan(c, why){
 function kortPlan(c, why, week){
   const st = week.filter(s => s.type === 'stretch').length, sk = week.filter(s => s.type === 'skill').length;
   const pols = c.parts.includes('pols') || c.parts.includes('schouder');
-  const vis = id => D.paths.includes(id);
-  const sp = vis('split') ? ['r-split','Split 10 minuten','Split heeft voorrang bij de korte sessies.'] : vis('frontsplit') ? ['r-hamstrings','Hamstrings','Je front split heeft voorrang bij de korte sessies.'] : ['r-full','Stretch volledig lichaam','Een korte stretch houdt je soepel.'];
+  const SPL = {split:['r-split','Split 10 minuten','Je side split heeft voorrang bij de korte sessies.'], frontsplit:['r-hamstrings','Hamstrings','Je front split heeft voorrang bij de korte sessies.']};
+  const spPaths = ['split','frontsplit'].filter(id => D.paths.includes(id) && prioOf(id) !== 'volg').sort((a, b) => (prioOf(a) === 'hoofd' ? 0 : 1) - (prioOf(b) === 'hoofd' ? 0 : 1));
+  const sp = spPaths.length ? SPL[spPaths[0]] : ['r-full','Stretch volledig lichaam','Een korte stretch houdt je soepel.'];
   if(st <= sk || pols){ return {type:'stretch', routineId:sp[0], title:sp[1], why:why.concat(pols && st > sk ? ['Skill-holds belasten je ' + partNames(c.parts) + ', dus vandaag stretchen.'] : [sp[2]]), warn:c.level === 1}; }
   return {type:'skill', routineId:'r-planche', title:'Planche-basis', why:why.concat(['Planche is je hoofddoel: korte, frisse holds.']), warn:false};
 }
@@ -1979,6 +2024,7 @@ document.addEventListener('click', async ev => {
       if(D.paths.includes(v)){ D.paths = D.paths.filter(x => x !== v); if(UI.path === v) UI.path = 'planche'; UI.plan = null; save(); toast(p.name + ' verborgen. Je voortgang blijft bewaard.'); renderLayer(); }
       else { D.paths.push(v); UI.plan = null; UI.path = v; if(!D.startLevels[v]){ setStartLevel(v, -1); UI.levelPath = v; UI.overlay = 'pathlevel'; } else toast(p.name + ' staat weer onder Skills.'); save(); render(); }
       break; }
+    case 'path-prio': D.pathPrio[el.dataset.p] = v; UI.plan = null; save(); renderLayer(); break;
     case 'path-level': UI.levelPath = v; UI.overlay = 'pathlevel'; renderLayer(); break;
     case 'pathlevel-done': UI.path = UI.levelPath; UI.overlay = null; UI.tab = 'skills'; UI.plan = null; save(); render(); window.scrollTo(0,0); break;
     case 'swap-pick': { const old = UI.plan.items[UI.swapIdx]; const pi = pathOf(v); UI.plan.items[UI.swapIdx] = planItem(v, old.sets, pi ? pi.target : (exInfo(v).m === 'reps' ? 10 : 30)); UI.overlay = null; render(); break; }
