@@ -414,12 +414,13 @@ function sketchSvg(id){
 }
 
 /* ============ Opslaglaag ============ */
+const DEFAULT_FAVS = ['tuck-planche','planche-lean','pppu','pike-pushup','wall-handstand','pullup','dip','horse-stance','pancake-lean','frog-stretch'];
 const KEY = 'kalos.data';
-const SCHEMA = 2;
+const SCHEMA = 3;
 function defaults(){
   return {schemaVersion:SCHEMA,
     settings:{rest:60,prep:5,voice:true,vibrate:true,shortPerWeek:3},
-    startLevels:{}, avoid:[], customExercises:[], routines:[], sessions:[], draft:null,
+    startLevels:{}, avoid:[], favorites:DEFAULT_FAVS.slice(), customExercises:[], routines:[], sessions:[], draft:null,
     meta:{createdAt:new Date().toISOString(),lastBackup:null,onboarded:false}};
 }
 function migrate(d){
@@ -438,6 +439,7 @@ function migrate(d){
   if(out.draft && !TYPES[out.draft.type]){
     out.draft.type = (out.draft.exercises || []).length && out.draft.exercises.every(e => (EX[e.ex] || {}).kind === 'stretch') ? 'stretch' : 'kracht';
   }
+  if(!Array.isArray(out.favorites)) out.favorites = DEFAULT_FAVS.slice();
   out.schemaVersion = SCHEMA;
   return out;
 }
@@ -564,6 +566,7 @@ const ICON = {
   today:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>',
   skills:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="4.5" r="2.5"/><circle cx="12" cy="19.5" r="2.5"/><circle cx="5" cy="12" r="2"/><circle cx="19" cy="12" r="2"/><path d="M12 7v10M7 12h3M14 12h3"/></svg>',
   routines:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z"/></svg>',
+  log:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
   ex:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>',
   profile:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>'
 };
@@ -575,10 +578,11 @@ function render(){
   else if(UI.tab === 'skills') body = renderSkills();
   else if(UI.tab === 'ex') body = renderExercises();
   else if(UI.tab === 'routines') body = renderRoutines();
+  else if(UI.tab === 'log') body = renderLog();
   else body = renderProfile();
   app.innerHTML = `<main class="page">${body}</main>
   <nav class="tabs"><div class="in">
-    ${[['today','Vandaag'],['skills','Skills'],['routines','Routines'],['ex','Oefeningen'],['profile','Profiel']].map(([k,l]) => `<button data-a="tab" data-v="${k}" class="${UI.tab===k?'on':''}" aria-label="${l}">${ICON[k]}<span>${l}</span></button>`).join('')}
+    ${[['today','Vandaag'],['skills','Skills'],['routines','Routines'],['log','Logboek'],['profile','Profiel']].map(([k,l]) => `<button data-a="tab" data-v="${k}" class="${UI.tab===k?'on':''}" aria-label="${l}">${ICON[k]}<span>${l}</span></button>`).join('')}
   </div></nav>`;
   renderLayer();
 }
@@ -587,6 +591,8 @@ function renderLayer(){
   if(UI.overlay === 'finish') L.innerHTML = renderFinish();
   else if(UI.overlay === 'saved') L.innerHTML = renderSaved();
   else if(UI.overlay === 'builder') L.innerHTML = renderBuilder();
+  else if(UI.overlay === 'custom') L.innerHTML = renderCustomForm();
+  else if(UI.overlay === 'session') L.innerHTML = renderSession();
   else if(UI.sheet) L.innerHTML = renderSheet();
   else if(!T && !R) L.innerHTML = '';
 }
@@ -714,7 +720,7 @@ function renderSkills(){
   const cur = st.find(r => r.status === 'current');
   const supports = p.support;
   const nodes = st.map((r, i) => ({r, i})).reverse();
-  return `<h1>Skills</h1>
+  return `<div class="between" style="align-items:center"><h1>Skills</h1><button class="btn ghost" style="height:40px;padding:0 12px;font-size:14px" data-a="tab" data-v="ex">Bibliotheek</button></div>
   <div class="chips">${PATHS.map(x => `<button class="chip ${x.id===p.id?'on':''}" data-a="path" data-v="${x.id}">${x.star?'★ ':''}${esc(x.name)}</button>`).join('')}</div>
   <div class="between small sec"><span>${done} van ${p.steps.length} stappen behaald</span>${cur ? `<span>Nu: ${esc(exInfo(cur.exId).name)}</span>` : `<span style="color:var(--gold-text)">Pad voltooid</span>`}</div>
   <div class="tree mt4"><div class="vline"></div>
@@ -749,31 +755,35 @@ function treeNode(p, r, i, supports){
 function allowedKinds(){ return D.draft ? TYPES[D.draft.type].kinds : ['kracht','skill','stretch']; }
 function renderExercises(){
   const dr = D.draft;
-  const filters = dr ? (dr.type === 'stretch' ? [['stretch','Stretch']] : [['alle','Alle'],['kracht','Kracht'],['skill','Skill']]) : [['alle','Alle'],['kracht','Kracht'],['skill','Skill'],['stretch','Stretch']];
-  if(!filters.some(f => f[0] === UI.filter)) UI.filter = filters[0][0];
-  return `<div class="between"><h1>${dr && dr.type === 'stretch' ? 'Stretches' : 'Oefeningen'}</h1><span class="small sec">${Object.keys(EX).length} in totaal</span></div>
+  const filters = [['fav','★ Favorieten']].concat(dr ? (dr.type === 'stretch' ? [['stretch','Stretch']] : [['alle','Alle'],['kracht','Kracht'],['skill','Skill']]) : [['alle','Alle'],['kracht','Kracht'],['skill','Skill'],['stretch','Stretch']]);
+  if(!filters.some(f => f[0] === UI.filter)) UI.filter = filters[1][0];
+  return `<div class="between"><h1>${dr && dr.type === 'stretch' ? 'Stretches' : 'Oefeningen'}</h1><span class="small sec">${allEx().length} in totaal</span></div>
   ${dr ? `<div class="small" style="color:${TYPES[dr.type].color}">${TYPES[dr.type].label} bezig: je ziet alleen wat daarbij hoort.</div>` : ''}
   <input type="search" id="exSearch" placeholder="Zoek, bijvoorbeeld lever of split" value="${esc(UI.q)}" aria-label="Zoeken">
   ${filters.length > 1 ? `<div class="chips">${filters.map(([k,l]) => `<button class="chip ${UI.filter===k?'on':''}" data-a="filter" data-v="${k}">${l}</button>`).join('')}</div>` : ''}
-  <div id="exList">${exListHtml()}</div>`;
+  <div id="exList">${exListHtml()}</div>
+  <button class="btn ghost block" style="border-style:dashed" data-a="cf-new">+ Eigen oefening toevoegen</button>`;
 }
 function exListHtml(){
-  const kinds = allowedKinds().filter(k => UI.filter === 'alle' || k === UI.filter);
+  const kinds = allowedKinds().filter(k => UI.filter === 'alle' || UI.filter === 'fav' || k === UI.filter);
   const q = UI.q.trim().toLowerCase();
-  const items = Object.values(EX).filter(e => kinds.includes(e.kind) && (!q || e.name.toLowerCase().includes(q) || e.body.toLowerCase().includes(q)));
-  if(!items.length) return `<div class="empty small">Niets gevonden${q ? ' voor "' + esc(UI.q) + '"' : ''}.</div>`;
+  const items = allEx().filter(e => kinds.includes(e.kind) && (UI.filter !== 'fav' || isFav(e.id)) && (!q || e.name.toLowerCase().includes(q) || e.body.toLowerCase().includes(q)));
+  if(!items.length) return `<div class="empty small">${UI.filter === 'fav' && !q ? 'Nog geen favorieten hierbij. Open een oefening en tik op de ster.' : 'Niets gevonden' + (q ? ' voor "' + esc(UI.q) + '"' : '') + '.'}</div>`;
+  const favs = (UI.filter === 'alle' && !q) ? items.filter(e => isFav(e.id)) : [];
+  const favHtml = favs.length ? `<h2 class="mt8" style="font-size:16px;margin-bottom:4px">★ Favorieten</h2><div class="card" style="padding:2px 16px"><div class="list">${favs.map(exRow).join('')}</div></div>` : '';
   const order = [...BODY_CALI, ...BODY_STRETCH];
-  return order.map(body => {
+  return favHtml + order.map(body => {
     const list = items.filter(e => e.body === body); if(!list.length) return '';
     return `<h2 class="mt8" style="font-size:16px;margin-bottom:4px">${esc(body)}</h2><div class="card" style="padding:2px 16px"><div class="list">${list.map(exRow).join('')}</div></div>`;
-  }).join('');
+  }).join('') + (UI.filter === 'fav' ? '' : '');
 }
 function exRow(e){
   const best = bestOf(e.id);
   const pi = pathOf(e.id);
   const sub = e.kind === 'stretch' ? (e.stype ? e.stype + ' · ' : '') + secsLabel(e.secs) + (e.perSide ? ' per kant' : '') : (e.m === 'reps' ? 'herhalingen' : 'hold') + ' · ' + LVL[e.lvl];
   const right = best && e.m !== 'stretch' ? `<span class="tag">${fmtVal(best, e.m)}</span>` : (pi ? `<span class="tag ${e.kind}">${esc(pi.path.name)}</span>` : '');
-  return `<button class="li" data-a="open-ex" data-v="${e.id}"><div style="flex:1;min-width:0"><div>${esc(e.name)}</div><div class="tiny sec">${esc(sub)}</div></div>${right}</button>`;
+  const av = isAvoid(e.id);
+  return `<button class="li" data-a="open-ex" data-v="${esc(e.id)}"><div style="flex:1;min-width:0"><div style="${av ? 'color:#7D838B' : ''}">${isFav(e.id) ? '<span style="color:var(--gold)">★</span> ' : ''}${esc(e.name)}${e.custom ? ' <span class="tiny sec">(eigen)</span>' : ''}</div><div class="tiny sec">${esc(sub)}</div></div>${av ? '<span class="tag warn">vermijden</span>' : right}</button>`;
 }
 
 /* ============ Oefening openen ============ */
@@ -791,7 +801,7 @@ function renderSheet(){
   const supports = pi ? pi.path.support : [];
   return `<div class="sheet-bg" data-a="close-sheet"><div class="sheet" data-stop="1" role="dialog" aria-label="${esc(e.name)}">
     <div class="grab"></div>
-    <div class="between" style="align-items:flex-start"><div><h2 style="font-size:21px">${esc(e.name)}</h2>
+    <div class="between" style="align-items:flex-start"><div><h2 style="font-size:21px"><button data-a="fav" data-v="${esc(id)}" aria-label="${isFav(id) ? 'Uit favorieten halen' : 'Aan favorieten toevoegen'}" style="font-size:22px;color:${isFav(id) ? 'var(--gold)' : 'var(--mute)'};padding:0 6px 0 0">${isFav(id) ? '★' : '☆'}</button>${esc(e.name)}</h2>
       <div class="small sec mt4">${head}</div></div>
       ${!isStretch ? `<div style="text-align:right"><div style="font-size:22px;font-weight:700;color:var(--accent-text)">${best ? fmtVal(best, e.m) : '–'}</div><div class="tiny sec">beste</div></div>` : ''}</div>
     ${status}
@@ -803,6 +813,8 @@ function renderSheet(){
       ${e.lighter ? `<p class="small sec">Lichter: ${esc(e.lighter)}</p>` : ''}
       <p class="tiny sec">Materiaal: ${esc(e.equip || 'geen')}</p>
     </div>
+    <label class="field" data-a="avoid" data-v="${esc(id)}" style="padding:6px 0"><span class="small">Vermijden${isAvoid(id) ? ': de coach en de routine-kiezer slaan hem over' : ''}</span><span class="switch ${isAvoid(id)?'on':''}" role="switch" aria-checked="${isAvoid(id)}"></span></label>
+    ${e.custom ? `<button class="btn ghost block" style="height:44px" data-a="cf-edit" data-v="${esc(id)}">Eigen oefening aanpassen</button>` : ''}
     ${supports.length ? `<div><div class="tiny sec" style="margin-bottom:6px">Helpt je verder</div><div class="chips">${supports.map(s => `<button class="chip" data-a="open-ex" data-v="${s}">${esc(exInfo(s).name)}</button>`).join('')}</div></div>` : ''}
     <div class="row"><button class="btn primary" style="flex:2" data-a="start" data-v="${id}">${isStretch ? 'Start stretch' : (e.m==='reps' ? 'Reps loggen' : 'Start hold-timer')}</button><button class="btn ghost" style="flex:1" data-a="close-sheet">Sluiten</button></div>
   </div></div>`;
@@ -1008,7 +1020,7 @@ function renderBuilder(){
   const b = UI.builder;
   if(UI.picker){
     const q = b.q.trim().toLowerCase();
-    const list = Object.values(EX).filter(e => (b.kind === 'stretch' ? e.kind === 'stretch' : e.kind !== 'stretch') && (!q || e.name.toLowerCase().includes(q) || e.body.toLowerCase().includes(q)));
+    const list = allEx().filter(e => !isAvoid(e.id) && (b.kind === 'stretch' ? e.kind === 'stretch' : e.kind !== 'stretch') && (!q || e.name.toLowerCase().includes(q) || e.body.toLowerCase().includes(q))).sort((x, y) => isFav(y.id) - isFav(x.id));
     return `<div class="overlay"><div class="in" style="gap:12px">
       <div class="between" style="align-items:center"><h1>${b.kind === 'stretch' ? 'Stretch' : 'Oefening'} toevoegen</h1><button class="iconbtn" data-a="b-picker-close" aria-label="Terug">×</button></div>
       <input type="search" id="pickSearch" placeholder="Zoek op naam of lichaamsdeel" value="${esc(b.q)}" aria-label="Zoeken">
@@ -1192,6 +1204,235 @@ function closeRoutine(){
   $('#layer').innerHTML = ''; render();
 }
 
+/* ============ Favorieten, vermijden, eigen oefeningen ============ */
+function allEx(){ return Object.values(EX).concat(D.customExercises || []); }
+const isFav = id => (D.favorites || []).includes(id);
+const isAvoid = id => (D.avoid || []).includes(id);
+function toggleIn(list, id){ const i = list.indexOf(id); if(i >= 0) list.splice(i, 1); else list.push(id); }
+function openCustomForm(id){
+  const c = id ? D.customExercises.find(e => e.id === id) : null;
+  UI.cf = c ? Object.assign({}, c) : {id:null, name:'', kind:'kracht', m:'reps', body:BODY_CALI[0], equip:'', cues:'', secs:30, perSide:false, lvl:1};
+  UI.overlay = 'custom'; UI.sheet = null; renderLayer();
+}
+function renderCustomForm(){
+  const c = UI.cf; const bodies = c.kind === 'stretch' ? BODY_STRETCH : BODY_CALI;
+  if(!bodies.includes(c.body)) c.body = bodies[0];
+  return `<div class="overlay"><div class="in" style="gap:12px">
+    <div class="between" style="align-items:center"><h1>${c.id ? 'Oefening aanpassen' : 'Eigen oefening'}</h1><button class="iconbtn" data-a="cf-close" aria-label="Sluiten">×</button></div>
+    <label class="small sec" for="cfName">Naam</label>
+    <input type="text" id="cfName" value="${esc(c.name)}" placeholder="Bijvoorbeeld Pseudo Planche Lean op ringen" maxlength="50">
+    <div id="cfErr" class="small hidden" style="color:var(--warn)">Geef de oefening een naam.</div>
+    <div class="small sec">Soort</div>
+    <div class="chips">${['kracht','skill','stretch'].map(k => `<button class="chip ${c.kind===k?'on':''}" data-a="cf-kind" data-v="${k}">${KIND_LABEL[k]}</button>`).join('')}</div>
+    ${c.kind === 'stretch' ? `
+      <label class="field"><span>Standaardtijd</span><div class="stepper"><button data-a="cf-secs" data-d="-5" aria-label="Korter">−</button><span class="val">${secsLabel(c.secs)}</span><button data-a="cf-secs" data-d="5" aria-label="Langer">+</button></div></label>
+      <label class="field" data-a="cf-side"><span>Per kant (links en rechts)</span><span class="switch ${c.perSide?'on':''}" role="switch" aria-checked="${c.perSide}"></span></label>`
+    : `<div class="small sec">Meting</div><div class="chips">${[['reps','Herhalingen'],['hold','Hold in seconden']].map(([k,l]) => `<button class="chip ${c.m===k?'on':''}" data-a="cf-m" data-v="${k}">${l}</button>`).join('')}</div>
+       <div class="small sec">Niveau</div><div class="chips">${[1,2,3].map(n => `<button class="chip ${c.lvl===n?'on':''}" data-a="cf-lvl" data-v="${n}">${LVL[n]}</button>`).join('')}</div>`}
+    <div class="small sec">Lichaamsdeel</div>
+    <div class="chips">${bodies.map(b => `<button class="chip ${c.body===b?'on':''}" data-a="cf-body" data-v="${esc(b)}">${esc(b)}</button>`).join('')}</div>
+    <label class="small sec" for="cfEquip">Materiaal</label>
+    <input type="text" id="cfEquip" value="${esc(c.equip)}" placeholder="Bijvoorbeeld ringen" maxlength="40">
+    <label class="small sec" for="cfCues">Aanwijzing</label>
+    <textarea id="cfCues" placeholder="Waar let je op? Bijvoorbeeld: armen op slot, schouders omlaag" maxlength="160">${esc(c.cues)}</textarea>
+    <div style="margin-top:auto;display:flex;flex-direction:column;gap:8px">
+      <button class="btn primary block" data-a="cf-save">Bewaren</button>
+      ${c.id ? `<button class="btn danger block" data-a="cf-delete">Oefening verwijderen</button>` : ''}
+    </div>
+  </div></div>`;
+}
+function cfReadInputs(){ const c = UI.cf; c.name = ($('#cfName')||{}).value ?? c.name; c.equip = ($('#cfEquip')||{}).value ?? c.equip; c.cues = ($('#cfCues')||{}).value ?? c.cues; }
+function cfSave(){
+  cfReadInputs(); const c = UI.cf;
+  if(!c.name.trim()){ $('#cfErr').classList.remove('hidden'); return false; }
+  const rec = {id:c.id || 'c-' + uid(), name:c.name.trim(), kind:c.kind, m:c.kind === 'stretch' ? 'stretch' : c.m, body:c.body, equip:c.equip.trim(), cues:c.cues.trim(), mistake:'', lighter:'',
+    secs:c.kind === 'stretch' ? c.secs : 0, perSide:c.kind === 'stretch' && c.perSide, lvl:c.lvl || 1, stype:c.kind === 'stretch' ? 'Eigen' : '', custom:true};
+  D.customExercises = D.customExercises.filter(e => e.id !== rec.id).concat([rec]);
+  if(!c.id && !isFav(rec.id)) D.favorites.push(rec.id);
+  save(); return rec;
+}
+
+/* ============ Prompt voor een getal ============ */
+function promptNumber(title, value, unit, step){
+  return new Promise(res => {
+    const bg = document.createElement('div'); bg.className = 'modal-bg';
+    bg.innerHTML = `<div class="modal"><h2></h2><label class="small sec" for="pnIn">Nieuwe waarde (${esc(unit)})</label>
+      <input type="text" inputmode="decimal" id="pnIn" style="font-size:22px;text-align:center">
+      <div id="pnErr" class="small hidden" style="color:var(--warn)">Vul een getal groter dan 0 in.</div>
+      <div style="display:flex;flex-direction:column;gap:8px"><button class="btn primary block" id="pnOk">Opslaan</button><button class="btn ghost block" id="pnNo">Annuleren</button></div></div>`;
+    bg.querySelector('h2').textContent = title;
+    document.body.appendChild(bg);
+    const inp = bg.querySelector('#pnIn'); inp.value = String(value).replace('.', ','); inp.focus();
+    inp.addEventListener('input', () => bg.querySelector('#pnErr').classList.add('hidden'));
+    bg.querySelector('#pnNo').onclick = () => { bg.remove(); res(null); };
+    bg.querySelector('#pnOk').onclick = () => { const n = Number(inp.value.replace(',', '.')); if(!isFinite(n) || n <= 0){ bg.querySelector('#pnErr').classList.remove('hidden'); return; } bg.remove(); res(step === 1 ? Math.round(n) : Math.round(n * 10) / 10); };
+  });
+}
+
+/* ============ PR's opnieuw bepalen (na aanpassen of verwijderen) ============ */
+function recomputePRs(){
+  const seen = {};
+  for(const s of D.sessions){
+    s.prs = [];
+    for(const e of s.exercises){
+      const m = exInfo(e.ex).m; if(m === 'stretch' || !e.sets.length) continue;
+      if(seen[e.ex] === undefined) seen[e.ex] = startBest(e.ex);
+      const v = Math.max(...e.sets.map(x => valOf(x, m)));
+      if(seen[e.ex] > 0 && v > seen[e.ex]) s.prs.push({ex:e.ex, value:v, before:seen[e.ex]});
+      seen[e.ex] = Math.max(seen[e.ex], v);
+    }
+  }
+}
+
+/* ============ Logboek ============ */
+const TYPE_COL = {kracht:'#3E86D8', skill:'#1D9E75', stretch:'#8B7CF6'};
+function renderLog(){
+  const now = new Date();
+  const ws = weekStart();
+  const week = D.sessions.filter(s => new Date(s.date) >= ws);
+  const stretchMin = Math.round(week.reduce((a, s) => a + s.exercises.filter(e => exInfo(e.ex).kind === 'stretch').reduce((b, e) => b + e.sets.reduce((c, st) => c + (st.hold || 0) * (st.sides || 1), 0), 0), 0) / 60);
+  const opts = (D.favorites || []).filter(id => exInfo(id).name);
+  if(!UI.logEx || !exInfo(UI.logEx).name) UI.logEx = opts.find(id => exInfo(id).m !== 'stretch') || 'tuck-planche';
+  const f = UI.logFilter || 'alle';
+  const list = D.sessions.slice().reverse().filter(s => f === 'alle' || s.type === f);
+  const shown = list.slice(0, UI.logMore ? 500 : 15);
+  return `<div class="between" style="align-items:center"><h1>Logboek</h1><button class="btn ghost" style="height:40px;padding:0 12px;font-size:14px" data-a="tab" data-v="ex">Bibliotheek</button></div>
+  ${heatmapHtml()}
+  <div class="grid2">
+    <div class="card kpi"><div class="l">Trainingen deze week</div><div class="v">${week.length}</div><div class="tiny sec mt4">${['kracht','skill','stretch'].map(t => week.filter(s => s.type === t).length + ' ' + t).join(' · ')}</div></div>
+    <div class="card kpi"><div class="l">Stretchminuten deze week</div><div class="v">${stretchMin}</div><div class="tiny sec mt4">alle stretches samen</div></div>
+  </div>
+  <h2 class="mt8">Voortgang per oefening</h2>
+  <div class="card">
+    <div class="chips" style="flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px">${opts.map(id => `<button class="chip ${UI.logEx===id?'on':''}" style="white-space:nowrap" data-a="log-ex" data-v="${esc(id)}">${esc(exInfo(id).name)}</button>`).join('')}
+      <button class="chip" style="white-space:nowrap" data-a="tab" data-v="ex">+ andere</button></div>
+    <div class="chips mt8">${[['12w','12 weken'],['6m','6 maanden'],['all','alles']].map(([k,l]) => `<button class="chip ${ (UI.logPeriod||'12w')===k?'on':''}" style="min-height:32px;padding:5px 10px;font-size:13px" data-a="log-period" data-v="${k}">${l}</button>`).join('')}</div>
+    <div id="logChart" class="mt8">${exerciseChartHtml(UI.logEx)}</div>
+  </div>
+  ${stretchSummaryHtml()}
+  <h2 class="mt8">Trainingen</h2>
+  <div class="chips">${[['alle','Alle'],['kracht','Kracht'],['skill','Skill'],['stretch','Stretch']].map(([k,l]) => `<button class="chip ${f===k?'on':''}" data-a="log-filter" data-v="${k}">${l}</button>`).join('')}</div>
+  ${shown.length ? `<div class="card" style="padding:4px 16px"><div class="list">${shown.map(s => `<button class="li" style="padding:0" data-a="open-session" data-v="${esc(s.id)}">${sessionRow(s).replace('<div class="li">','<div style="display:flex;align-items:center;gap:12px;padding:12px 0;width:100%">')}</button>`).join('')}</div></div>` : `<div class="empty small">Nog geen trainingen${f !== 'alle' ? ' van deze soort' : ''}.</div>`}
+  ${list.length > shown.length ? `<button class="btn ghost block" data-a="log-more">Alle ${list.length} trainingen tonen</button>` : ''}`;
+}
+function heatmapHtml(){
+  const ws = weekStart(); const start = new Date(ws); start.setDate(start.getDate() - 7 * 11);
+  const byDay = {};
+  for(const s of D.sessions){ const d = new Date(s.date); d.setHours(0,0,0,0); const k = d.toISOString().slice(0,10); (byDay[k] = byDay[k] || new Set()).add(s.type); }
+  const today = new Date(); today.setHours(0,0,0,0);
+  let cells = '', count = 0;
+  for(let day = 0; day < 7; day++){
+    for(let w = 0; w < 12; w++){
+      const d = new Date(start); d.setDate(d.getDate() + w * 7 + day);
+      const k = d.toISOString().slice(0,10); const t = byDay[k];
+      let bg = '#1F232A';
+      if(d > today) bg = 'transparent';
+      else if(t){ count++; bg = t.size > 1 ? '#ECEEF1' : TYPE_COL[[...t][0]] || '#1F232A'; }
+      cells += `<div title="${dlabel(d.toISOString())}" style="aspect-ratio:1;border-radius:3px;background:${bg}"></div>`;
+    }
+  }
+  return `<div class="card"><div class="between small sec" style="margin-bottom:10px"><span>Laatste 12 weken</span><span>${count} trainingsdagen</span></div>
+    <div style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px" role="img" aria-label="Kalender van je trainingsdagen in de laatste 12 weken">${cells}</div>
+    <div class="row mt8 tiny" style="gap:12px;flex-wrap:wrap;color:#C9CDD2">
+      <span><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${TYPE_COL.kracht};margin-right:5px"></span>Kracht</span>
+      <span><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${TYPE_COL.skill};margin-right:5px"></span>Skill</span>
+      <span><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${TYPE_COL.stretch};margin-right:5px"></span>Stretch</span>
+      <span><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#ECEEF1;margin-right:5px"></span>Meerdere</span>
+      <span class="sec">Kolom = week, van ma (boven) tot zo</span></div></div>`;
+}
+function periodStart(){ const p = UI.logPeriod || '12w'; const d = new Date(); if(p === '12w') d.setDate(d.getDate() - 84); else if(p === '6m') d.setMonth(d.getMonth() - 6); else return new Date(0); return d; }
+function exerciseChartHtml(id){
+  const e = exInfo(id); const m = e.m; const from = periodStart();
+  const pts = [];
+  for(const s of D.sessions){ if(new Date(s.date) < from) continue; const b = sessionBest(s, id); if(b !== null) pts.push({d:new Date(s.date), v:b, pr:(s.prs || []).some(p => p.ex === id)}); }
+  if(m === 'stretch') return stretchExerciseHtml(id, pts);
+  if(!pts.length) return `<div class="empty small" style="padding:16px">Nog geen ${esc(e.name)} gelogd in deze periode.</div>`;
+  const pi = pathOf(id); const goal = pi ? pi.target : null;
+  const W = 340, H = 160, L = 30, Rr = 10, T = 14, Bt = 24;
+  const maxV = Math.max(goal || 0, ...pts.map(p => p.v)) * 1.1 || 1;
+  const t0 = pts[0].d.getTime(), t1 = pts[pts.length - 1].d.getTime();
+  const X = t => pts.length === 1 ? (L + W - Rr) / 2 : L + (t - t0) / Math.max(1, t1 - t0) * (W - L - Rr);
+  const Y = v => T + (1 - v / maxV) * (H - T - Bt);
+  const ticks = [0, maxV / 2, maxV].map(v => Math.round(v));
+  const line = pts.map(p => X(p.d.getTime()).toFixed(1) + ',' + Y(p.v).toFixed(1)).join(' ');
+  const best = Math.max(...pts.map(p => p.v)); const first = pts[0].v;
+  const unit = UNIT(m);
+  const fmtTick = v => m === 'reps' ? String(v) : v + 's';
+  // volume per week
+  const weeks = {}; for(const s of D.sessions){ if(new Date(s.date) < from) continue; const ex = s.exercises.find(x => x.ex === id); if(!ex) continue; const k = weekStart(new Date(s.date)).toISOString().slice(0,10); weeks[k] = (weeks[k] || 0) + ex.sets.reduce((a, st) => a + valOf(st, m), 0); }
+  const wk = Object.entries(weeks).sort((a,b) => a[0].localeCompare(b[0])).slice(-16);
+  const maxW = Math.max(...wk.map(w => w[1]), 1);
+  const bw = (W - L - Rr) / Math.max(wk.length, 1);
+  return `<div class="between"><span class="small sec">Beste per training</span><span style="font-weight:700;color:var(--accent-text)">${fmtVal(best, m)}</span></div>
+    <div class="tiny sec">${pts.length} ${pts.length === 1 ? 'training' : 'trainingen'} · ${best > first ? 'van ' + fmtVal(first, m) + ' naar ' + fmtVal(best, m) : 'nog geen stijging in deze periode'}${goal ? ' · doel ' + goal + ' ' + unit : ''}</div>
+    <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Beste ${esc(e.name)} per training, van ${fmtVal(first, m)} naar ${fmtVal(best, m)}" style="display:block;margin-top:6px">
+      ${ticks.map(v => `<line x1="${L}" x2="${W - Rr}" y1="${Y(v)}" y2="${Y(v)}" stroke="#23272E"/><text x="${L - 4}" y="${Y(v) + 4}" text-anchor="end" fill="#9BA1A9" font-size="10">${fmtTick(v)}</text>`).join('')}
+      ${goal ? `<line x1="${L}" x2="${W - Rr}" y1="${Y(goal)}" y2="${Y(goal)}" stroke="#E8B84A" stroke-dasharray="5 5"/><text x="${L + 4}" y="${Y(goal) - 5}" fill="#F5D58C" font-size="10">doel ${goal} ${unit}</text>` : ''}
+      <polyline points="${line}" fill="none" stroke="#3FC79A" stroke-width="2.5" stroke-linejoin="round"/>
+      ${pts.map(p => `<circle cx="${X(p.d.getTime()).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="${p.pr ? 4.5 : 2.5}" fill="${p.pr ? '#E8B84A' : '#3FC79A'}"/>`).join('')}
+      <text x="${L}" y="${H - 6}" fill="#9BA1A9" font-size="10">${dlabel(pts[0].d.toISOString())}</text>
+      <text x="${W - Rr}" y="${H - 6}" text-anchor="end" fill="#9BA1A9" font-size="10">${dlabel(pts[pts.length - 1].d.toISOString())}</text>
+    </svg>
+    <div class="tiny sec" style="margin:2px 0 4px"><span style="color:var(--gold)">●</span> PR &nbsp; ${goal ? '<span style="color:var(--gold)">- -</span> doel van je stap' : ''}</div>
+    <div class="between mt8"><span class="small sec">Volume per week (${m === 'reps' ? 'herhalingen' : 'seconden'})</span></div>
+    <svg viewBox="0 0 ${W} 90" width="100%" role="img" aria-label="Volume per week" style="display:block;margin-top:4px">
+      <line x1="${L}" x2="${W - Rr}" y1="72" y2="72" stroke="#23272E"/>
+      ${wk.map((w, i) => { const h = Math.max(2, w[1] / maxW * 60); return `<rect x="${(L + i * bw + bw * 0.15).toFixed(1)}" y="${(72 - h).toFixed(1)}" width="${(bw * 0.7).toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${i === wk.length - 1 ? '#3FC79A' : '#1D6E56'}"/>`; }).join('')}
+      <text x="${L}" y="86" fill="#9BA1A9" font-size="10">${wk.length ? dlabel(wk[0][0]) : ''}</text>
+      <text x="${W - Rr}" y="86" text-anchor="end" fill="#9BA1A9" font-size="10">max ${Math.round(maxW)}</text>
+    </svg>`;
+}
+function stretchExerciseHtml(id, pts){
+  const e = exInfo(id);
+  if(!pts.length) return `<div class="empty small" style="padding:16px">${esc(e.name)} nog niet gedaan in deze periode.</div>`;
+  const total = pts.reduce((a, p) => a + p.v, 0);
+  return `<div class="between"><span class="small sec">${esc(e.name)}</span><span style="font-weight:700;color:#CFC6FF">${pts.length}×</span></div>
+    <div class="tiny sec">Samen ${secsLabel(Math.round(total))}${e.perSide ? ' per kant' : ''} · laatst ${dlabel(pts[pts.length - 1].d.toISOString())}</div>`;
+}
+function stretchSummaryHtml(){
+  const from = new Date(weekStart()); from.setDate(from.getDate() - 7 * 11);
+  const weeks = []; for(let i = 0; i < 12; i++){ const d = new Date(from); d.setDate(d.getDate() + i * 7); weeks.push({k:d.toISOString().slice(0,10), v:0}); }
+  const freq = {};
+  for(const s of D.sessions){ const d = new Date(s.date); if(d < from) continue; const k = weekStart(d).toISOString().slice(0,10); const w = weeks.find(x => x.k === k);
+    for(const e of s.exercises){ if(exInfo(e.ex).kind !== 'stretch') continue; const secs = e.sets.reduce((a, st) => a + (st.hold || 0) * (st.sides || 1), 0); if(w) w.v += secs / 60; freq[e.ex] = (freq[e.ex] || 0) + 1; } }
+  const top = Object.entries(freq).sort((a,b) => b[1] - a[1]).slice(0, 5);
+  const W = 340, L = 26, Rr = 8, maxV = Math.max(5, ...weeks.map(w => w.v)); const bw = (W - L - Rr) / 12;
+  return `<h2 class="mt8">Stretchen</h2><div class="card">
+    <div class="small sec">Stretchminuten per week</div>
+    <svg viewBox="0 0 ${W} 96" width="100%" role="img" aria-label="Stretchminuten per week, laatste 12 weken" style="display:block;margin-top:6px">
+      <line x1="${L}" x2="${W - Rr}" y1="76" y2="76" stroke="#23272E"/>
+      <text x="${L - 4}" y="16" text-anchor="end" fill="#9BA1A9" font-size="10">${Math.round(maxV)}</text><text x="${L - 4}" y="79" text-anchor="end" fill="#9BA1A9" font-size="10">0</text>
+      ${weeks.map((w, i) => { const h = w.v ? Math.max(2, w.v / maxV * 62) : 0; return `<rect x="${(L + i * bw + bw * 0.15).toFixed(1)}" y="${(76 - h).toFixed(1)}" width="${(bw * 0.7).toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${i === 11 ? '#A99BFF' : '#4A3F8C'}"/>`; }).join('')}
+      <text x="${L}" y="92" fill="#9BA1A9" font-size="10">${dlabel(weeks[0].k)}</text><text x="${W - Rr}" y="92" text-anchor="end" fill="#9BA1A9" font-size="10">deze week</text>
+    </svg>
+    ${top.length ? `<div class="small sec mt8">Meest gedaan</div><div class="list">${top.map(([id, n]) => `<button class="li" style="padding:8px 0" data-a="open-ex" data-v="${esc(id)}"><span style="flex:1">${esc(exInfo(id).name)}</span><span class="tag stretch">${n}×</span></button>`).join('')}</div>` : `<div class="tiny sec mt8">Nog geen stretches gelogd in de laatste 12 weken.</div>`}
+  </div>`;
+}
+
+/* ============ Training bekijken en aanpassen ============ */
+function renderSession(){
+  const s = D.sessions.find(x => x.id === UI.sessId); if(!s){ UI.overlay = null; return ''; }
+  const cali = s.type !== 'stretch';
+  return `<div class="overlay"><div class="in" style="gap:12px">
+    <div class="between" style="align-items:center"><div><h1>${dlabel(s.date)}</h1><div class="small sec">${TYPES[s.type].label} · ${s.durationMin} min</div></div><button class="iconbtn" data-a="sess-close" aria-label="Sluiten">×</button></div>
+    ${cali ? `<div class="chips"><button class="chip ${s.type==='kracht'?'on':''}" data-a="sess-type" data-v="kracht">Krachttraining</button><button class="chip ${s.type==='skill'?'on':''}" data-a="sess-type" data-v="skill">Skill-training</button></div>` : ''}
+    ${(s.prs || []).length ? `<div class="card gold small">${s.prs.map(p => `PR ${esc(exInfo(p.ex).name)}: ${fmtVal(p.value, exInfo(p.ex).m)}`).join('<br>')}</div>` : ''}
+    ${s.exercises.map((e, ei) => { const info = exInfo(e.ex); return `<div class="card">
+      <div class="between"><span style="font-weight:600">${esc(info.name)}</span><span class="tiny sec">tik een set om aan te passen</span></div>
+      <div class="chips mt8">${e.sets.map((st, si) => `<span class="setchip"><button style="width:auto;height:auto;color:var(--text);font-size:14px" data-a="sess-edit" data-e="${ei}" data-s="${si}">${info.m==='reps' ? st.reps + ' reps' + (st.kg ? ' +' + fmt1(st.kg) + ' kg' : '') : (info.m === 'stretch' ? secsLabel(st.hold) + (st.sides === 2 ? ' per kant' : '') : fmt1(st.hold) + ' s')}</button><button data-a="sess-delset" data-e="${ei}" data-s="${si}" aria-label="Set verwijderen">×</button></span>`).join('')}</div>
+      ${cali ? `<div class="row mt8" style="gap:6px;flex-wrap:wrap"><span class="tiny sec" style="width:34px">RPE</span>${[6,7,8,9,10].map(r => `<button class="chip ${e.rpe===r?'on':''}" style="min-width:40px" data-a="sess-rpe" data-e="${ei}" data-v="${r}">${r}</button>`).join('')}</div>` : ''}
+    </div>`; }).join('')}
+    <div class="card"><div style="font-weight:600;margin-bottom:8px">Klachten</div>
+      <div class="chips">${COMPLAINTS.map(([k,l]) => { const v = (s.complaints || {})[k] || 0; return `<button class="chip ${v===1?'warn':(v===2?'warn2':'')}" data-a="sess-comp" data-v="${k}">${l}${v===1?' · licht':(v===2?' · flink':'')}</button>`; }).join('')}</div></div>
+    <textarea id="sessNote" placeholder="Notitie">${esc(s.note || '')}</textarea>
+    <div style="margin-top:auto;display:flex;flex-direction:column;gap:8px">
+      <button class="btn primary block" data-a="sess-close">Klaar</button>
+      <button class="btn danger block" data-a="sess-delete">Training verwijderen</button>
+    </div>
+  </div></div>`;
+}
+function sessNoteSave(){ const s = D.sessions.find(x => x.id === UI.sessId); const n = $('#sessNote'); if(s && n){ s.note = n.value.trim(); } }
+
 /* ============ Afronden ============ */
 function renderFinish(){
   const dr = D.draft; const f = UI.fin; const t = TYPES[dr.type];
@@ -1288,6 +1529,12 @@ function renderProfile(){
   <h2 class="mt8">Instellingen</h2>
   <div class="card">${settingsFields(st)}</div>
   <button class="btn ghost block" data-a="redo-onboarding">Startniveau opnieuw instellen</button>
+  <h2 class="mt8">Oefeningen</h2>
+  <div class="card" style="display:flex;flex-direction:column;gap:8px">
+    <div class="small sec">${(D.favorites || []).length} favorieten · ${(D.customExercises || []).length} eigen oefeningen. Tik in de bibliotheek op de ster om favorieten te kiezen.</div>
+    ${(D.avoid || []).length ? `<div class="small" style="font-weight:600">Vermeden</div><div class="chips">${D.avoid.map(id => `<button class="chip warn" data-a="unavoid" data-v="${esc(id)}">${esc(exInfo(id).name)} ×</button>`).join('')}</div>` : `<div class="tiny sec">Je vermijdt geen oefeningen.</div>`}
+    <button class="btn ghost block" data-a="tab" data-v="ex">Naar de bibliotheek</button>
+  </div>
   <h2 class="mt8">Data</h2>
   <div class="card" style="display:flex;flex-direction:column;gap:8px">
     <div class="small sec">${D.meta.lastBackup ? 'Laatste back-up: ' + dlabel(D.meta.lastBackup) : 'Nog geen back-up gemaakt.'} Je data staat alleen op deze telefoon.</div>
@@ -1296,7 +1543,7 @@ function renderProfile(){
     <button class="btn ghost block" data-a="demo">Demo-data laden</button>
     <button class="btn danger block" data-a="wipe">Alles wissen</button>
   </div>
-  <p class="tiny sec" style="text-align:center;margin-top:8px">Kalos · fase 3 · ${Object.keys(EX).length} oefeningen · dataformaat v${SCHEMA}</p>`;
+  <p class="tiny sec" style="text-align:center;margin-top:8px">Kalos · fase 4 · ${allEx().length} oefeningen · dataformaat v${SCHEMA}</p>`;
 }
 
 /* ============ Export / import / demo ============ */
@@ -1444,13 +1691,46 @@ document.addEventListener('click', async ev => {
       if(ok){ if(R.phase === 'work') rLog(true); closeRoutine(); } else if(wasRunning){ R.t0 = performance.now(); R.running = true; } break; }
     case 'r-finish': closeRoutine(); openFinish(); break;
     case 'r-close': closeRoutine(); UI.tab = 'today'; render(); break;
+    case 'log-ex': UI.logEx = v; render(); break;
+    case 'log-period': UI.logPeriod = v; render(); break;
+    case 'log-filter': UI.logFilter = v; UI.logMore = false; render(); break;
+    case 'log-more': UI.logMore = true; render(); break;
+    case 'open-session': UI.sessId = v; UI.overlay = 'session'; renderLayer(); break;
+    case 'sess-close': sessNoteSave(); save(); UI.overlay = null; render(); break;
+    case 'sess-type': { sessNoteSave(); const s = D.sessions.find(x => x.id === UI.sessId); s.type = v; save(); renderLayer(); break; }
+    case 'sess-rpe': { sessNoteSave(); const s = D.sessions.find(x => x.id === UI.sessId); const e = s.exercises[Number(el.dataset.e)]; e.rpe = e.rpe === Number(v) ? null : Number(v); save(); renderLayer(); break; }
+    case 'sess-comp': { sessNoteSave(); const s = D.sessions.find(x => x.id === UI.sessId); s.complaints = s.complaints || {}; s.complaints[v] = ((s.complaints[v] || 0) + 1) % 3; if(!s.complaints[v]) delete s.complaints[v]; save(); renderLayer(); break; }
+    case 'sess-delset': { sessNoteSave(); const s = D.sessions.find(x => x.id === UI.sessId); const e = s.exercises[Number(el.dataset.e)]; e.sets.splice(Number(el.dataset.s), 1); if(!e.sets.length) s.exercises.splice(Number(el.dataset.e), 1);
+      if(!s.exercises.length){ D.sessions = D.sessions.filter(x => x.id !== s.id); recomputePRs(); save(); UI.overlay = null; render(); toast('Training verwijderd: er stond niets meer in'); break; }
+      recomputePRs(); save(); renderLayer(); break; }
+    case 'sess-edit': { sessNoteSave(); const s = D.sessions.find(x => x.id === UI.sessId); const e = s.exercises[Number(el.dataset.e)]; const st = e.sets[Number(el.dataset.s)]; const info = exInfo(e.ex);
+      const isReps = info.m === 'reps'; const n = await promptNumber(info.name, isReps ? st.reps : st.hold, isReps ? 'herhalingen' : 'seconden', isReps ? 1 : 0.1);
+      if(n !== null){ if(isReps) st.reps = n; else st.hold = n; recomputePRs(); save(); renderLayer(); } break; }
+    case 'sess-delete': { const ok = await modal('Training verwijderen?', 'Deze training verdwijnt uit je logboek, grafieken en skill tree. Dit kun je niet ongedaan maken.', [{label:'Verwijderen', value:true, kind:'danger'}, {label:'Annuleren', value:false}]);
+      if(ok){ D.sessions = D.sessions.filter(x => x.id !== UI.sessId); recomputePRs(); save(); UI.overlay = null; render(); toast('Training verwijderd'); } break; }
+    case 'fav': toggleIn(D.favorites, v); save(); renderLayer(); if(UI.tab === 'ex'){ const L = $('#exList'); if(L) L.innerHTML = exListHtml(); } break;
+    case 'avoid': ev.preventDefault(); toggleIn(D.avoid, v); save(); renderLayer(); if(UI.tab === 'ex'){ const L = $('#exList'); if(L) L.innerHTML = exListHtml(); } break;
+    case 'unavoid': toggleIn(D.avoid, v); save(); render(); break;
+    case 'cf-new': openCustomForm(null); break;
+    case 'cf-edit': openCustomForm(v); break;
+    case 'cf-close': UI.overlay = null; render(); break;
+    case 'cf-kind': cfReadInputs(); UI.cf.kind = v; if(v === 'stretch'){ UI.cf.m = 'stretch'; } else if(UI.cf.m === 'stretch'){ UI.cf.m = 'reps'; } renderLayer(); break;
+    case 'cf-m': cfReadInputs(); UI.cf.m = v; renderLayer(); break;
+    case 'cf-lvl': cfReadInputs(); UI.cf.lvl = Number(v); renderLayer(); break;
+    case 'cf-body': cfReadInputs(); UI.cf.body = v; renderLayer(); break;
+    case 'cf-secs': cfReadInputs(); UI.cf.secs = Math.min(600, Math.max(5, UI.cf.secs + Number(el.dataset.d))); renderLayer(); break;
+    case 'cf-side': ev.preventDefault(); cfReadInputs(); UI.cf.perSide = !UI.cf.perSide; renderLayer(); break;
+    case 'cf-save': { const r = cfSave(); if(r){ UI.overlay = null; UI.sheet = r.id; UI.tab = 'ex'; render(); toast('Oefening bewaard'); } break; }
+    case 'cf-delete': { const used = D.sessions.some(s => s.exercises.some(e => e.ex === UI.cf.id));
+      const ok = await modal('Oefening verwijderen?', used ? 'Je hebt deze oefening al gelogd. Die trainingen blijven bewaard, maar de oefening verdwijnt uit de bibliotheek.' : 'De oefening verdwijnt uit de bibliotheek.', [{label:'Verwijderen', value:true, kind:'danger'}, {label:'Annuleren', value:false}]);
+      if(ok){ D.customExercises = D.customExercises.filter(e => e.id !== UI.cf.id); D.favorites = D.favorites.filter(x => x !== UI.cf.id); save(); UI.overlay = null; render(); } break; }
     case 'install': if(installPrompt){ installPrompt.prompt(); await installPrompt.userChoice.catch(()=>{}); installPrompt = null; render(); } break;
   }
 });
 document.addEventListener('input', ev => {
   if(ev.target.id === 'exSearch'){ UI.q = ev.target.value; const L = $('#exList'); if(L) L.innerHTML = exListHtml(); }
   if(ev.target.id === 'pickSearch'){ const b = UI.builder; b.q = ev.target.value; const q = b.q.trim().toLowerCase();
-    const list = Object.values(EX).filter(e => (b.kind === 'stretch' ? e.kind === 'stretch' : e.kind !== 'stretch') && (!q || e.name.toLowerCase().includes(q) || e.body.toLowerCase().includes(q)));
+    const list = allEx().filter(e => !isAvoid(e.id) && (b.kind === 'stretch' ? e.kind === 'stretch' : e.kind !== 'stretch') && (!q || e.name.toLowerCase().includes(q) || e.body.toLowerCase().includes(q))).sort((x, y) => isFav(y.id) - isFav(x.id));
     $('#pickList').innerHTML = pickListHtml(list); }
   if(ev.target.id === 'bName'){ UI.builder.name = ev.target.value; $('#bNameErr').classList.add('hidden'); }
 });

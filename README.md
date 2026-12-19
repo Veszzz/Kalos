@@ -25,7 +25,9 @@ Je trainingsdata staat alleen op je telefoon (in de browseropslag), niet in deze
 
 ## Status
 
-Fase 3 van 6: routines die vanzelf doorlopen (warming-up, cooldown, per spiergroep, split, skill-routines), zelf routines samenstellen, en schetsen bij alle stretches.
+Fase 4 van 6: logboek met heatmap, grafieken per oefening, stretchminuten en trainingslijst (achteraf aanpassen of verwijderen), favorieten, vermijdlijst en eigen oefeningen.
+
+Fase 3: routines die vanzelf doorlopen (warming-up, cooldown, per spiergroep, split, skill-routines), zelf routines samenstellen, en schetsen bij alle stretches.
 
 Fase 2: bibliotheek met 127 oefeningen en stretches per lichaamsdeel, drie soorten training (kracht, skill, stretch), stretch-timer met wissel van kant, skill tree met vrijspelen in 3 trainingen, schetsen per stap en XP.
 
